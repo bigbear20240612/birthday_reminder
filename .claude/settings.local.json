@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(\"D:\\huawei\\commandline-tools-windows-x64-5.0.13.230\\command-line-tools\\sdk\\default\\openharmony\\toolchains\\hdc.exe\" shell \"hilog | grep -E ''(Contact inserted|ContactService loaded|contacts inserted)''\")",
+      "Bash(\"D:\\huawei\\commandline-tools-windows-x64-5.0.13.230\\command-line-tools\\sdk\\default\\openharmony\\toolchains\\hdc.exe\" shell \"hilog | grep -E ''(ContactService loaded.*contacts|All contacts loaded)''\")",
+      "Bash(\"D:\\huawei\\commandline-tools-windows-x64-5.0.13.230\\command-line-tools\\sdk\\default\\openharmony\\toolchains\\hdc.exe\" shell \"hilog | grep -E ''(生日统计|Updated birthday stats|No birthdays today)''\")",
+      "Bash(\"D:\\huawei\\commandline-tools-windows-x64-5.0.13.230\\command-line-tools\\sdk\\default\\openharmony\\toolchains\\hdc.exe\" shell \"hilog | grep -E ''(农历.*初五|农历.*初六|Updated birthday stats|本月生日|thisMonth)''\")",
+      "Bash(\"D:\\huawei\\commandline-tools-windows-x64-5.0.13.230\\command-line-tools\\sdk\\default\\openharmony\\toolchains\\hdc.exe\" shell \"hilog | grep -E ''(农历8月6日|农历.*初六|daysUntilBirthday.*1)''\")",
+      "Bash(\"D:\\huawei\\commandline-tools-windows-x64-5.0.13.230\\command-line-tools\\sdk\\default\\openharmony\\toolchains\\hdc.exe\" shell \"hilog | grep -E ''(嘿嘿嘿|农历8月6日)'' -A 10\")",
+      "Bash(\"D:\\huawei\\commandline-tools-windows-x64-5.0.13.230\\command-line-tools\\sdk\\default\\openharmony\\toolchains\\hdc.exe\" shell \"hilog | grep -E ''(农历映射.*8月6日|Updated birthday stats|农历8月6日.*计算结果)''\")",
+      "Bash(\"D:\\huawei\\commandline-tools-windows-x64-5.0.13.230\\command-line-tools\\sdk\\default\\openharmony\\toolchains\\hdc.exe\" shell \"hilog | grep -E ''(LunarSolarMapping|农历映射|农历调试|BirthdayReminder)''\")",
+      "Bash(\"D:\\huawei\\commandline-tools-windows-x64-5.0.13.230\\command-line-tools\\sdk\\default\\openharmony\\toolchains\\hdc.exe\" shell \"hilog | grep -E ''(农历8月5日|农历8月6日|Contact创建|农历调试)''\")",
+      "Bash(\"D:\\huawei\\commandline-tools-windows-x64-5.0.13.230\\command-line-tools\\sdk\\default\\openharmony\\toolchains\\hdc.exe\" shell \"hilog | grep -E ''(Import completed|Contact created|contacts loaded|ContactsPage)''\")",
+      "Bash(\"D:\\huawei\\commandline-tools-windows-x64-5.0.13.230\\command-line-tools\\sdk\\default\\openharmony\\toolchains\\hdc.exe\" shell \"hilog -x | grep ''''ContactsPage''''\")",
+      "Bash(\"D:\\huawei\\commandline-tools-windows-x64-5.0.13.230\\command-line-tools\\bin\\hvigorw.bat\" assembleHap)",
+      "Read(//c/Users/Administrator/Pictures/**)",
+      "Bash(dir:*)",
+      "Bash(git add:*)",
+      "Bash(del nul)",
+      "Bash(rm:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

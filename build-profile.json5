@@ -1,0 +1,56 @@
+{
+  "app": {
+    "signingConfigs": [
+      {
+        "name": "default",
+        "type": "HarmonyOS",
+        "material": {
+          "storeFile": "D:/data/huawei/birthday_reminder/test.p12",
+          "storePassword": "0000001870BA6241D4ED7F6D13DB60958D0273BD4D7AEB227D582545B3779E2A0597000760FEE6DA",
+          "keyAlias": "birthday_reminder",
+          "keyPassword": "000000183E7E727653E30CBE1FBDEFAD87027311E493FC190FD6A946893A91355D58DE3BF3A7F093",
+          "signAlg": "SHA256withECDSA",
+          "profile": "D:/data/huawei/birthday_reminder/生日提醒发布1Release.p7b",
+          "certpath": "D:/data/huawei/birthday_reminder/生日提醒助手.cer"
+        }
+      }
+    ],
+    "products": [
+      {
+        "name": "default",
+        "signingConfig": "default",
+        "targetSdkVersion": "5.0.5(17)",
+        "compatibleSdkVersion": "5.0.5(17)",
+        "runtimeOS": "HarmonyOS",
+        "buildOption": {
+          "strictMode": {
+            "caseSensitiveCheck": true,
+            "useNormalizedOHMUrl": true
+          }
+        }
+      }
+    ],
+    "buildModeSet": [
+      {
+        "name": "debug",
+      },
+      {
+        "name": "release"
+      }
+    ]
+  },
+  "modules": [
+    {
+      "name": "entry",
+      "srcPath": "./entry",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "default"
+          ]
+        }
+      ]
+    }
+  ]
+}

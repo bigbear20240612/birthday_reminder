@@ -1,0 +1,16 @@
+@echo off
+echo Testing 智谱AI API directly...
+
+echo 1. Starting the app...
+"D:\huawei\commandline-tools-windows-x64-5.0.13.230\command-line-tools\sdk\default\openharmony\toolchains\hdc.exe" shell aa start -a EntryAbility -b com.bear.birthday_reminder
+
+echo 2. Clearing logs...
+"D:\huawei\commandline-tools-windows-x64-5.0.13.230\command-line-tools\sdk\default\openharmony\toolchains\hdc.exe" shell hilog -x
+
+echo 3. Waiting for app initialization...
+timeout /t 5 /nobreak > nul
+
+echo 4. Looking for Model Config logs...
+"D:\huawei\commandline-tools-windows-x64-5.0.13.230\command-line-tools\sdk\default\openharmony\toolchains\hdc.exe" shell hilog | grep -E "ModelConfigService.*initialized|ModelConfigService.*config" | head -3
+
+echo 5. Test complete.

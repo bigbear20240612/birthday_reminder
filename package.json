@@ -1,0 +1,28 @@
+{
+  "name": "birthday-reminder",
+  "version": "1.0.0",
+  "description": "生日提醒应用 - HarmonyOS应用",
+  "main": "index.js",
+  "scripts": {
+    "build": "hvigorw assembleHap",
+    "clean": "hvigorw clean",
+    "test": "hvigorw test",
+    "dev": "hvigorw assembleHap --mode debug"
+  },
+  "dependencies": {
+    "typescript": "^5.9.2"
+  },
+  "devDependencies": {
+    "@ohos/hvigor": "^4.0.5",
+    "@ohos/hvigor-ohos-plugin": "^4.0.5",
+    "@ohos/hvigor-deobfuscator": "^4.0.5"
+  },
+  "keywords": [
+    "harmonyos",
+    "birthday",
+    "reminder",
+    "arkts"
+  ],
+  "author": "",
+  "license": "ISC"
+}

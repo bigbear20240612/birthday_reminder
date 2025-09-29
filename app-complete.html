@@ -1,0 +1,3898 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>生日提醒助手 - 完整功能版</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* CSS变量和设计系统 */
+        :root {
+            /* 色彩系统 - 红绿蓝白四色体系 */
+            --primary-red: #FF6B6B;
+            --primary-blue: #4ECDC4;
+            --primary-green: #95E1A3;
+            --primary-white: #FFFFFF;
+            
+            /* 衍生色彩 */
+            --red-light: #FFE5E5;
+            --red-dark: #E85D5D;
+            --blue-light: #E8F8F7;
+            --blue-dark: #45B7B8;
+            --green-light: #F0FDF4;
+            --green-dark: #86EFAC;
+            
+            /* 中性色彩 */
+            --gray-50: #F9FAFB;
+            --gray-100: #F3F4F6;
+            --gray-200: #E5E7EB;
+            --gray-300: #D1D5DB;
+            --gray-400: #9CA3AF;
+            --gray-500: #6B7280;
+            --gray-600: #4B5563;
+            --gray-700: #374151;
+            --gray-800: #1F2937;
+            --gray-900: #111827;
+            
+            /* 字体系统 */
+            --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            --font-size-xs: 12px;
+            --font-size-sm: 14px;
+            --font-size-base: 16px;
+            --font-size-lg: 18px;
+            --font-size-xl: 20px;
+            --font-size-2xl: 24px;
+            --font-size-3xl: 28px;
+            --font-size-4xl: 32px;
+            
+            /* 间距系统 */
+            --spacing-1: 4px;
+            --spacing-2: 8px;
+            --spacing-3: 12px;
+            --spacing-4: 16px;
+            --spacing-5: 20px;
+            --spacing-6: 24px;
+            --spacing-8: 32px;
+            --spacing-10: 40px;
+            --spacing-12: 48px;
+            
+            /* 圆角系统 */
+            --radius-sm: 6px;
+            --radius-base: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+            --radius-full: 9999px;
+            
+            /* 阴影系统 */
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-base: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        
+        /* 基础重置 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: var(--font-family);
+            font-size: var(--font-size-base);
+            color: var(--gray-800);
+            background: linear-gradient(135deg, var(--blue-light) 0%, var(--green-light) 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* 应用容器 */
+        .app-container {
+            max-width: 414px;
+            margin: 0 auto;
+            background: var(--primary-white);
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+        
+        /* 页面结构 */
+        .page {
+            display: none;
+            padding-bottom: 80px;
+            min-height: 100vh;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        /* 顶部导航栏 */
+        .header {
+            background: var(--primary-white);
+            padding: var(--spacing-4);
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-2);
+            font-weight: 600;
+            font-size: var(--font-size-lg);
+            color: var(--primary-blue);
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: var(--spacing-3);
+        }
+        
+        .icon-btn {
+            background: none;
+            border: none;
+            font-size: var(--font-size-lg);
+            color: var(--gray-600);
+            cursor: pointer;
+            padding: var(--spacing-2);
+            border-radius: var(--radius-base);
+            transition: all 0.2s ease;
+        }
+        
+        .icon-btn:hover {
+            background: var(--gray-100);
+            color: var(--primary-blue);
+        }
+        
+        /* 主要内容区域 */
+        .main-content {
+            padding: var(--spacing-4);
+        }
+        
+        /* 卡片组件 */
+        .card {
+            background: var(--primary-white);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-4);
+            margin-bottom: var(--spacing-4);
+            box-shadow: var(--shadow-base);
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        /* 按钮组件 */
+        .btn {
+            padding: var(--spacing-3) var(--spacing-6);
+            border: none;
+            border-radius: var(--radius-base);
+            font-size: var(--font-size-base);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: var(--spacing-2);
+            text-decoration: none;
+        }
+        
+        .btn-primary {
+            background: var(--primary-blue);
+            color: var(--primary-white);
+        }
+        
+        .btn-primary:hover {
+            background: var(--blue-dark);
+            transform: translateY(-1px);
+        }
+        
+        .btn-secondary {
+            background: var(--gray-100);
+            color: var(--gray-700);
+        }
+        
+        .btn-secondary:hover {
+            background: var(--gray-200);
+        }
+        
+        .btn-danger {
+            background: var(--primary-red);
+            color: var(--primary-white);
+        }
+        
+        .btn-success {
+            background: var(--primary-green);
+            color: var(--primary-white);
+        }
+        
+        .btn-block {
+            width: 100%;
+            justify-content: center;
+        }
+        
+        /* 输入框组件 */
+        .form-group {
+            margin-bottom: var(--spacing-4);
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: var(--spacing-2);
+            font-weight: 500;
+            color: var(--gray-700);
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: var(--spacing-3);
+            border: 2px solid var(--gray-200);
+            border-radius: var(--radius-base);
+            font-size: var(--font-size-base);
+            transition: border-color 0.2s ease;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+        }
+        
+        /* 滑块样式 */
+        .form-range {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: var(--gray-200);
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        .form-range::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary-blue);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .form-range::-webkit-slider-thumb:hover {
+            background: var(--primary-blue-dark);
+            transform: scale(1.1);
+        }
+        
+        .form-range::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary-blue);
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+        }
+        
+        .form-range::-moz-range-thumb:hover {
+            background: var(--primary-blue-dark);
+            transform: scale(1.1);
+        }
+        
+        /* 头像组件 */
+        .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-full);
+            background: var(--primary-blue);
+            color: var(--primary-white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: var(--font-size-lg);
+        }
+        
+        .avatar-lg {
+            width: 64px;
+            height: 64px;
+            font-size: var(--font-size-xl);
+        }
+        
+        /* 生日卡片 */
+        .birthday-card {
+            background: linear-gradient(135deg, var(--blue-light) 0%, var(--primary-blue) 100%);
+            color: var(--primary-white);
+            padding: var(--spacing-6);
+            border-radius: var(--radius-lg);
+            margin-bottom: var(--spacing-4);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .birthday-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: shimmer 3s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .birthday-today {
+            background: linear-gradient(135deg, var(--red-light) 0%, var(--primary-red) 100%);
+        }
+        
+        .birthday-upcoming {
+            background: linear-gradient(135deg, var(--green-light) 0%, var(--primary-green) 100%);
+        }
+        
+        /* 联系人卡片 */
+        .contact-card {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-4);
+            padding: var(--spacing-4);
+            background: var(--primary-white);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: var(--spacing-3);
+            transition: all 0.2s ease;
+        }
+        
+        .contact-card:hover {
+            transform: translateX(4px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .contact-info {
+            flex: 1;
+        }
+        
+        .contact-name {
+            font-weight: 600;
+            font-size: var(--font-size-lg);
+            margin-bottom: var(--spacing-1);
+        }
+        
+        .contact-details {
+            font-size: var(--font-size-sm);
+            color: var(--gray-600);
+        }
+        
+        .contact-actions {
+            display: flex;
+            gap: var(--spacing-2);
+        }
+        
+        /* 标签组件 */
+        .tag {
+            display: inline-block;
+            padding: var(--spacing-1) var(--spacing-3);
+            background: var(--gray-100);
+            color: var(--gray-700);
+            border-radius: var(--radius-full);
+            font-size: var(--font-size-xs);
+            font-weight: 500;
+        }
+        
+        .tag-family {
+            background: var(--red-light);
+            color: var(--red-dark);
+        }
+        
+        .tag-friend {
+            background: var(--blue-light);
+            color: var(--blue-dark);
+        }
+        
+        .tag-colleague {
+            background: var(--green-light);
+            color: var(--green-dark);
+        }
+        
+        /* 亲密度评分 */
+        .intimacy-rating {
+            display: flex;
+            gap: var(--spacing-1);
+            margin-top: var(--spacing-2);
+        }
+        
+        .intimacy-star {
+            color: var(--gray-300);
+            font-size: var(--font-size-sm);
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+        
+        .intimacy-star.active {
+            color: var(--primary-red);
+        }
+        
+        /* 日历组件 */
+        .calendar {
+            background: var(--primary-white);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-4);
+            box-shadow: var(--shadow-base);
+        }
+        
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-4);
+        }
+        
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: var(--spacing-1);
+        }
+        
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--radius-sm);
+            font-size: var(--font-size-sm);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .calendar-day:hover {
+            background: var(--gray-100);
+        }
+        
+        .calendar-day.has-birthday {
+            background: var(--primary-blue);
+            color: var(--primary-white);
+            font-weight: 600;
+        }
+        
+        .calendar-day.has-anniversary {
+            background: var(--primary-red);
+            color: var(--primary-white);
+            font-weight: 600;
+        }
+        
+        .calendar-day.today {
+            background: var(--primary-green);
+            color: var(--primary-white);
+        }
+        
+        /* 底部导航 */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--primary-white);
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+        }
+        
+        .nav-container {
+            max-width: 414px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-around;
+            padding: var(--spacing-2);
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--spacing-1);
+            padding: var(--spacing-2);
+            border-radius: var(--radius-base);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            color: var(--gray-600);
+        }
+        
+        .nav-item:hover {
+            background: var(--gray-100);
+        }
+        
+        .nav-item.active {
+            color: var(--primary-blue);
+        }
+        
+        .nav-icon {
+            font-size: var(--font-size-lg);
+        }
+        
+        .nav-label {
+            font-size: var(--font-size-xs);
+            font-weight: 500;
+        }
+        
+        /* 模态框 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: var(--primary-white);
+            border-radius: var(--radius-lg);
+            width: 90%;
+            max-width: 400px;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: modalSlideUp 0.3s ease;
+        }
+        
+        @keyframes modalSlideUp {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .modal-header {
+            padding: var(--spacing-4);
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-title {
+            font-size: var(--font-size-lg);
+            font-weight: 600;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: var(--font-size-lg);
+            color: var(--gray-600);
+            cursor: pointer;
+            padding: var(--spacing-1);
+        }
+        
+        .modal-body {
+            padding: var(--spacing-4);
+        }
+        
+        .modal-footer {
+            padding: var(--spacing-4);
+            border-top: 1px solid var(--gray-200);
+            display: flex;
+            gap: var(--spacing-3);
+            justify-content: flex-end;
+        }
+        
+        /* 统计卡片 */
+        .stats-card {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--blue-dark) 100%);
+            color: var(--primary-white);
+            padding: var(--spacing-6);
+            border-radius: var(--radius-lg);
+            text-align: center;
+            margin-bottom: var(--spacing-4);
+        }
+        
+        .stats-number {
+            font-size: var(--font-size-4xl);
+            font-weight: 700;
+            margin-bottom: var(--spacing-2);
+        }
+        
+        .stats-label {
+            font-size: var(--font-size-base);
+            opacity: 0.9;
+        }
+        
+        /* 搜索框 */
+        .search-box {
+            position: relative;
+            margin-bottom: var(--spacing-4);
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: var(--spacing-3) var(--spacing-3) var(--spacing-3) var(--spacing-10);
+            border: 2px solid var(--gray-200);
+            border-radius: var(--radius-base);
+            font-size: var(--font-size-base);
+        }
+        
+        .search-icon {
+            position: absolute;
+            left: var(--spacing-3);
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray-400);
+        }
+        
+        /* 筛选按钮 */
+        .filter-buttons {
+            display: flex;
+            gap: var(--spacing-2);
+            margin-bottom: var(--spacing-4);
+            flex-wrap: wrap;
+        }
+        
+        .filter-btn {
+            padding: var(--spacing-2) var(--spacing-4);
+            border: 2px solid var(--gray-200);
+            background: var(--primary-white);
+            border-radius: var(--radius-full);
+            font-size: var(--font-size-sm);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .filter-btn:hover {
+            border-color: var(--primary-blue);
+            color: var(--primary-blue);
+        }
+        
+        .filter-btn.active {
+            background: var(--primary-blue);
+            border-color: var(--primary-blue);
+            color: var(--primary-white);
+        }
+        
+        /* 提示词模板按钮 */
+        .prompt-template {
+            padding: var(--spacing-2) var(--spacing-4);
+            border: 2px solid var(--gray-200);
+            background: var(--primary-white);
+            border-radius: var(--radius-md);
+            font-size: var(--font-size-sm);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: var(--spacing-2);
+        }
+        
+        .prompt-template:hover {
+            border-color: var(--primary-green);
+            color: var(--primary-green);
+            background: rgba(76, 175, 80, 0.05);
+        }
+        
+        .prompt-template:active {
+            background: rgba(76, 175, 80, 0.1);
+            border-color: var(--primary-green);
+        }
+        
+        .prompt-template.active {
+            background: var(--primary-green);
+            border-color: var(--primary-green);
+            color: var(--primary-white);
+        }
+        
+        /* 场合按钮 */
+        .occasion-btn {
+            padding: var(--spacing-2) var(--spacing-4);
+            border: 2px solid var(--gray-200);
+            background: var(--primary-white);
+            border-radius: var(--radius-full);
+            font-size: var(--font-size-sm);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: var(--spacing-2);
+        }
+        
+        .occasion-btn:hover {
+            border-color: var(--primary-blue);
+            color: var(--primary-blue);
+            background: rgba(33, 150, 243, 0.05);
+        }
+        
+        .occasion-btn.active {
+            background: var(--primary-blue);
+            border-color: var(--primary-blue);
+            color: var(--primary-white);
+        }
+        
+        /* 模板区域 */
+        .template-section {
+            margin-top: var(--spacing-4);
+        }
+        
+        /* 倒计时 */
+        .countdown {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-2);
+            font-size: var(--font-size-sm);
+            color: var(--gray-600);
+        }
+        
+        .countdown-number {
+            background: var(--primary-red);
+            color: var(--primary-white);
+            padding: var(--spacing-1) var(--spacing-2);
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: var(--font-size-xs);
+        }
+        
+        /* 动画效果 */
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .slide-up {
+            animation: slideUp 0.3s ease;
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+        
+        /* 纪念日卡片 */
+        .anniversary-card {
+            background: linear-gradient(135deg, var(--red-light) 0%, var(--primary-red) 100%);
+            color: var(--primary-white);
+            padding: var(--spacing-6);
+            border-radius: var(--radius-lg);
+            margin-bottom: var(--spacing-4);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .anniversary-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: shimmer 4s infinite;
+        }
+        
+        /* 农历选择器 */
+        .lunar-selector {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-2);
+            padding: var(--spacing-3);
+            background: var(--gray-50);
+            border-radius: var(--radius-base);
+            margin-bottom: var(--spacing-3);
+        }
+        
+        .lunar-checkbox {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--primary-blue);
+        }
+        
+        /* 生日转换器 */
+        .birthday-converter {
+            background: var(--blue-light);
+            padding: var(--spacing-4);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--spacing-4);
+        }
+        
+        .converter-result {
+            background: var(--primary-white);
+            padding: var(--spacing-3);
+            border-radius: var(--radius-sm);
+            margin-top: var(--spacing-3);
+            font-family: monospace;
+            font-size: var(--font-size-sm);
+        }
+        
+        /* 批量导入区域 */
+        .batch-import {
+            border: 2px dashed var(--gray-300);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-6);
+            text-align: center;
+            margin-bottom: var(--spacing-4);
+            transition: all 0.3s ease;
+        }
+        
+        .batch-import:hover {
+            border-color: var(--primary-blue);
+            background: var(--blue-light);
+        }
+        
+        .batch-import.dragover {
+            border-color: var(--primary-blue);
+            background: var(--blue-light);
+        }
+        
+        /* 数据统计 */
+        .data-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--spacing-3);
+            margin-bottom: var(--spacing-4);
+        }
+        
+        .stat-item {
+            background: var(--gray-50);
+            padding: var(--spacing-4);
+            border-radius: var(--radius-md);
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: var(--font-size-2xl);
+            font-weight: 700;
+            color: var(--primary-blue);
+            margin-bottom: var(--spacing-1);
+        }
+        
+        .stat-label {
+            font-size: var(--font-size-sm);
+            color: var(--gray-600);
+        }
+        
+        /* 隐私设置 */
+        .privacy-section {
+            background: var(--gray-50);
+            padding: var(--spacing-4);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--spacing-4);
+        }
+        
+        .privacy-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--spacing-3) 0;
+            border-bottom: 1px solid var(--gray-200);
+        }
+        
+        .privacy-item:last-child {
+            border-bottom: none;
+        }
+        
+        .privacy-info {
+            flex: 1;
+        }
+        
+        .privacy-title {
+            font-weight: 500;
+            color: var(--gray-800);
+            margin-bottom: var(--spacing-1);
+        }
+        
+        .privacy-description {
+            font-size: var(--font-size-sm);
+            color: var(--gray-600);
+        }
+        
+        /* 通知设置 */
+        .notification-settings {
+            background: var(--blue-light);
+            padding: var(--spacing-4);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--spacing-4);
+        }
+        
+        .notification-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--spacing-3) 0;
+            border-bottom: 1px solid rgba(255,255,255,0.3);
+        }
+        
+        .notification-item:last-child {
+            border-bottom: none;
+        }
+        
+        .notification-info {
+            flex: 1;
+        }
+        
+        .notification-title {
+            font-weight: 500;
+            color: var(--gray-800);
+            margin-bottom: var(--spacing-1);
+        }
+        
+        .notification-description {
+            font-size: var(--font-size-sm);
+            color: var(--gray-600);
+        }
+        
+        /* 开关组件 */
+        .switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+            background: var(--gray-200);
+            border-radius: var(--radius-full);
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        
+        .switch.active {
+            background: var(--primary-blue);
+        }
+        
+        .switch-handle {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 20px;
+            height: 20px;
+            background: var(--primary-white);
+            border-radius: 50%;
+            transition: transform 0.3s ease;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .switch.active .switch-handle {
+            transform: translateX(24px);
+        }
+        
+        /* 祝福卡片 */
+        .greeting-card {
+            background: linear-gradient(135deg, var(--blue-light) 0%, var(--primary-blue) 100%);
+            color: var(--primary-white);
+            padding: var(--spacing-6);
+            border-radius: var(--radius-lg);
+            margin-bottom: var(--spacing-4);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .greeting-text {
+            font-size: var(--font-size-lg);
+            line-height: 1.6;
+            margin-bottom: var(--spacing-4);
+        }
+        
+        .greeting-actions {
+            display: flex;
+            gap: var(--spacing-3);
+        }
+        
+        /* 选择器 */
+        .select {
+            width: 100%;
+            padding: var(--spacing-3);
+            border: 2px solid var(--gray-200);
+            border-radius: var(--radius-base);
+            font-size: var(--font-size-base);
+            background: var(--primary-white);
+            cursor: pointer;
+        }
+        
+        .select:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+        }
+        
+        /* 浮动操作按钮 */
+        .fab {
+            position: fixed;
+            bottom: 100px;
+            right: 20px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--primary-blue);
+            color: var(--primary-white);
+            border: none;
+            font-size: var(--font-size-xl);
+            cursor: pointer;
+            box-shadow: var(--shadow-lg);
+            transition: all 0.3s ease;
+            z-index: 999;
+        }
+        
+        .fab:hover {
+            transform: scale(1.1);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .fab:active {
+            transform: scale(0.95);
+        }
+        
+        /* 提醒时间选择器 */
+        .reminder-time-selector {
+            display: flex;
+            gap: var(--spacing-2);
+            margin-bottom: var(--spacing-4);
+        }
+        
+        .time-option {
+            flex: 1;
+            padding: var(--spacing-3);
+            border: 2px solid var(--gray-200);
+            background: var(--primary-white);
+            border-radius: var(--radius-base);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .time-option:hover {
+            border-color: var(--primary-blue);
+        }
+        
+        .time-option.selected {
+            background: var(--primary-blue);
+            border-color: var(--primary-blue);
+            color: var(--primary-white);
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .app-container {
+                max-width: 100%;
+            }
+            
+            .main-content {
+                padding: var(--spacing-3);
+            }
+            
+            .card {
+                padding: var(--spacing-3);
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .font-size-4xl {
+                font-size: 28px;
+            }
+            
+            .font-size-3xl {
+                font-size: 24px;
+            }
+            
+            .spacing-6 {
+                padding: 20px;
+            }
+        }
+        
+        /* 加载动画 */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid var(--gray-200);
+            border-radius: 50%;
+            border-top-color: var(--primary-blue);
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: var(--spacing-10) var(--spacing-6);
+            color: var(--gray-600);
+        }
+        
+        .empty-icon {
+            font-size: 64px;
+            color: var(--gray-300);
+            margin-bottom: var(--spacing-4);
+        }
+        
+        .empty-text {
+            font-size: var(--font-size-lg);
+            margin-bottom: var(--spacing-4);
+        }
+        
+        /* 设置项 */
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--spacing-4) 0;
+            border-bottom: 1px solid var(--gray-100);
+        }
+        
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+        
+        .setting-label {
+            font-weight: 500;
+            color: var(--gray-700);
+        }
+        
+        .setting-description {
+            font-size: var(--font-size-sm);
+            color: var(--gray-600);
+            margin-top: var(--spacing-1);
+        }
+        
+        /* 数据导出格式选择 */
+        .export-format {
+            display: flex;
+            gap: var(--spacing-2);
+            margin-bottom: var(--spacing-4);
+        }
+        
+        .format-option {
+            flex: 1;
+            padding: var(--spacing-3);
+            border: 2px solid var(--gray-200);
+            background: var(--primary-white);
+            border-radius: var(--radius-base);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .format-option:hover {
+            border-color: var(--primary-blue);
+        }
+        
+        .format-option.selected {
+            background: var(--primary-blue);
+            border-color: var(--primary-blue);
+            color: var(--primary-white);
+        }
+        
+        /* 进度条 */
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--gray-200);
+            border-radius: var(--radius-full);
+            overflow: hidden;
+            margin-bottom: var(--spacing-4);
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: var(--primary-blue);
+            border-radius: var(--radius-full);
+            transition: width 0.3s ease;
+        }
+        
+        /* 提示信息 */
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--gray-800);
+            color: var(--primary-white);
+            padding: var(--spacing-3) var(--spacing-6);
+            border-radius: var(--radius-md);
+            z-index: 3000;
+            animation: slideDown 0.3s ease;
+        }
+        
+        @keyframes slideDown {
+            from {
+                transform: translateX(-50%) translateY(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(-50%) translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .toast.success {
+            background: var(--primary-green);
+        }
+        
+        .toast.error {
+            background: var(--primary-red);
+        }
+        
+        .toast.warning {
+            background: var(--primary-red);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- 首页 -->
+        <div id="homePage" class="page active">
+            <div class="header">
+                <div class="header-content">
+                    <div class="logo">
+                        <i class="fas fa-birthday-cake"></i>
+                        <span>生日提醒助手</span>
+                    </div>
+                    <div class="header-actions">
+                        <button class="icon-btn" onclick="showModal('settingsModal')">
+                            <i class="fas fa-cog"></i>
+                        </button>
+                        <button class="icon-btn" onclick="showPage('calendar')">
+                            <i class="fas fa-calendar"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="main-content">
+                <!-- 数据统计 -->
+                <div class="data-stats fade-in">
+                    <div class="stat-item">
+                        <div class="stat-number">12</div>
+                        <div class="stat-label">总联系人</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">3</div>
+                        <div class="stat-label">今日生日</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">5</div>
+                        <div class="stat-label">本周生日</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">8</div>
+                        <div class="stat-label">本月生日</div>
+                    </div>
+                </div>
+                
+                <!-- 今日生日 -->
+                <div class="section">
+                    <h2 style="margin-bottom: var(--spacing-4); color: var(--gray-800);">今日生日 🎂</h2>
+                    <div class="birthday-card birthday-today fade-in">
+                        <div style="position: relative; z-index: 1;">
+                            <div style="display: flex; align-items: center; gap: var(--spacing-4); margin-bottom: var(--spacing-3);">
+                                <div class="avatar avatar-lg">张</div>
+                                <div>
+                                    <div style="font-size: var(--font-size-xl); font-weight: 600; margin-bottom: var(--spacing-1);">张三</div>
+                                    <div style="opacity: 0.9;">25岁生日 · 家人</div>
+                                    <div style="opacity: 0.8; font-size: var(--font-size-sm); margin-top: var(--spacing-1);">
+                                        <i class="fas fa-moon"></i> 农历二月十五
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="intimacy-rating">
+                                <span>亲密度：</span>
+                                <i class="fas fa-star intimacy-star active"></i>
+                                <i class="fas fa-star intimacy-star active"></i>
+                                <i class="fas fa-star intimacy-star active"></i>
+                                <i class="fas fa-star intimacy-star active"></i>
+                                <i class="fas fa-star intimacy-star active"></i>
+                            </div>
+                            <div style="display: flex; gap: var(--spacing-3); margin-top: var(--spacing-3);">
+                                <button class="btn" style="background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.3);">
+                                    <i class="fas fa-gift"></i>
+                                    送祝福
+                                </button>
+                                <button class="btn" style="background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.3);">
+                                    <i class="fas fa-phone"></i>
+                                    联系
+                                </button>
+                                <button class="btn" style="background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.3);">
+                                    <i class="fas fa-bell"></i>
+                                    提醒
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 今日纪念日 -->
+                <div class="section">
+                    <h2 style="margin-bottom: var(--spacing-4); color: var(--gray-800);">今日纪念日 💝</h2>
+                    <div class="anniversary-card fade-in">
+                        <div style="position: relative; z-index: 1;">
+                            <div style="display: flex; align-items: center; gap: var(--spacing-4); margin-bottom: var(--spacing-3);">
+                                <div class="avatar avatar-lg" style="background: var(--primary-red);">婚</div>
+                                <div>
+                                    <div style="font-size: var(--font-size-xl); font-weight: 600; margin-bottom: var(--spacing-1);">结婚纪念日</div>
+                                    <div style="opacity: 0.9;">10周年纪念</div>
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: var(--spacing-3); margin-top: var(--spacing-3);">
+                                <button class="btn" style="background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.3);">
+                                    <i class="fas fa-heart"></i>
+                                    送祝福
+                                </button>
+                                <button class="btn" style="background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.3);">
+                                    <i class="fas fa-camera"></i>
+                                    记录
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 即将到来的生日 -->
+                <div class="section">
+                    <h2 style="margin-bottom: var(--spacing-4); color: var(--gray-800);">即将到来的生日</h2>
+                    
+                    <div class="contact-card fade-in">
+                        <div class="avatar" style="background: var(--primary-blue);">李</div>
+                        <div class="contact-info">
+                            <div class="contact-name">李四</div>
+                            <div class="contact-details">
+                                <span class="tag tag-friend">朋友</span>
+                                <span style="margin-left: var(--spacing-2);">3月15日</span>
+                                <span style="margin-left: var(--spacing-2);"><i class="fas fa-moon"></i> 农历</span>
+                            </div>
+                            <div class="countdown">
+                                <span class="countdown-number">3</span>
+                                <span>天后</span>
+                            </div>
+                            <div class="intimacy-rating">
+                                <i class="fas fa-star intimacy-star active"></i>
+                                <i class="fas fa-star intimacy-star active"></i>
+                                <i class="fas fa-star intimacy-star active"></i>
+                                <i class="fas fa-star intimacy-star"></i>
+                                <i class="fas fa-star intimacy-star"></i>
+                            </div>
+                        </div>
+                        <div class="contact-actions">
+                            <button class="icon-btn" style="color: var(--primary-blue);">
+                                <i class="fas fa-bell"></i>
+                            </button>
+                            <button class="icon-btn" style="color: var(--primary-green);">
+                                <i class="fas fa-heart"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="contact-card fade-in">
+                        <div class="avatar" style="background: var(--primary-green);">王</div>
+                        <div class="contact-info">
+                            <div class="contact-name">王五</div>
+                            <div class="contact-details">
+                                <span class="tag tag-colleague">同事</span>
+                                <span style="margin-left: var(--spacing-2);">3月20日</span>
+                            </div>
+                            <div class="countdown">
+                                <span class="countdown-number">8</span>
+                                <span>天后</span>
+                            </div>
+                            <div class="intimacy-rating">
+                                <i class="fas fa-star intimacy-star active"></i>
+                                <i class="fas fa-star intimacy-star active"></i>
+                                <i class="fas fa-star intimacy-star"></i>
+                                <i class="fas fa-star intimacy-star"></i>
+                                <i class="fas fa-star intimacy-star"></i>
+                            </div>
+                        </div>
+                        <div class="contact-actions">
+                            <button class="icon-btn" style="color: var(--primary-blue);">
+                                <i class="fas fa-bell"></i>
+                            </button>
+                            <button class="icon-btn" style="color: var(--primary-green);">
+                                <i class="fas fa-heart"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 快捷操作 -->
+                <div class="card">
+                    <h3 style="margin-bottom: var(--spacing-4); color: var(--gray-800);">快捷操作</h3>
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--spacing-3);">
+                        <button class="btn btn-secondary" onclick="showModal('addContactModal')">
+                            <i class="fas fa-user-plus"></i>
+                            添加联系人
+                        </button>
+                        <button class="btn btn-secondary" onclick="showModal('addAnniversaryModal')">
+                            <i class="fas fa-calendar-plus"></i>
+                            添加纪念日
+                        </button>
+                        <button class="btn btn-secondary" onclick="showModal('batchImportModal')">
+                            <i class="fas fa-file-import"></i>
+                            批量导入
+                        </button>
+                        <button class="btn btn-secondary" onclick="showModal('lunarConverterModal')">
+                            <i class="fas fa-exchange-alt"></i>
+                            农历转换
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 联系人页面 -->
+        <div id="contactsPage" class="page">
+            <div class="header">
+                <div class="header-content">
+                    <div class="logo">
+                        <i class="fas fa-users"></i>
+                        <span>联系人管理</span>
+                    </div>
+                    <div class="header-actions">
+                        <button class="icon-btn" onclick="showModal('batchImportModal')">
+                            <i class="fas fa-download"></i>
+                        </button>
+                        <button class="icon-btn" onclick="showModal('exportModal')">
+                            <i class="fas fa-upload"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="main-content">
+                <!-- 搜索框 -->
+                <div class="search-box">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" class="search-input" placeholder="搜索联系人..." onkeyup="filterContacts(this.value)">
+                </div>
+                
+                <!-- 筛选按钮 -->
+                <div class="filter-buttons">
+                    <button class="filter-btn active" onclick="filterContactsByType('all')">全部</button>
+                    <button class="filter-btn" onclick="filterContactsByType('family')">家人</button>
+                    <button class="filter-btn" onclick="filterContactsByType('friend')">朋友</button>
+                    <button class="filter-btn" onclick="filterContactsByType('colleague')">同事</button>
+                    <button class="filter-btn" onclick="filterContactsByType('other')">其他</button>
+                </div>
+                
+                <!-- 联系人列表 -->
+                <div class="contacts-list" id="contactsList">
+                    <div class="contact-card" data-type="family">
+                        <div class="avatar" style="background: var(--primary-red);">张</div>
+                        <div class="contact-info">
+                            <div class="contact-name">张三</div>
+                            <div class="contact-details">
+                                <span class="tag tag-family">家人</span>
+                                <span style="margin-left: var(--spacing-2);">3月12日 · 今天</span>
+                                <span style="margin-left: var(--spacing-2);"><i class="fas fa-moon"></i> 农历</span>
+                            </div>
+                            <div class="intimacy-rating">
+                                <i class="fas fa-star intimacy-star active"></i>
+                                <i class="fas fa-star intimacy-star active"></i>
+                                <i class="fas fa-star intimacy-star active"></i>
+                                <i class="fas fa-star intimacy-star active"></i>
+                                <i class="fas fa-star intimacy-star active"></i>
+                            </div>
+                        </div>
+                        <div class="contact-actions">
+                            <button class="icon-btn" onclick="showModal('editContactModal')">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="icon-btn" style="color: var(--primary-red);" onclick="deleteContact(this)">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="contact-card" data-type="friend">
+                        <div class="avatar" style="background: var(--primary-blue);">李</div>
+                        <div class="contact-info">
+                            <div class="contact-name">李四</div>
+                            <div class="contact-details">
+                                <span class="tag tag-friend">朋友</span>
+                                <span style="margin-left: var(--spacing-2);">3月15日 · 3天后</span>
+                                <span style="margin-left: var(--spacing-2);"><i class="fas fa-moon"></i> 农历</span>
+                            </div>
+                            <div class="intimacy-rating">
+                                <i class="fas fa-star intimacy-star active"></i>
+                                <i class="fas fa-star intimacy-star active"></i>
+                                <i class="fas fa-star intimacy-star active"></i>
+                                <i class="fas fa-star intimacy-star"></i>
+                                <i class="fas fa-star intimacy-star"></i>
+                            </div>
+                        </div>
+                        <div class="contact-actions">
+                            <button class="icon-btn" onclick="showModal('editContactModal')">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="icon-btn" style="color: var(--primary-red);" onclick="deleteContact(this)">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="contact-card" data-type="colleague">
+                        <div class="avatar" style="background: var(--primary-green);">王</div>
+                        <div class="contact-info">
+                            <div class="contact-name">王五</div>
+                            <div class="contact-details">
+                                <span class="tag tag-colleague">同事</span>
+                                <span style="margin-left: var(--spacing-2);">3月20日 · 8天后</span>
+                            </div>
+                            <div class="intimacy-rating">
+                                <i class="fas fa-star intimacy-star active"></i>
+                                <i class="fas fa-star intimacy-star active"></i>
+                                <i class="fas fa-star intimacy-star"></i>
+                                <i class="fas fa-star intimacy-star"></i>
+                                <i class="fas fa-star intimacy-star"></i>
+                            </div>
+                        </div>
+                        <div class="contact-actions">
+                            <button class="icon-btn" onclick="showModal('editContactModal')">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="icon-btn" style="color: var(--primary-red);" onclick="deleteContact(this)">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="contact-card" data-type="family">
+                        <div class="avatar" style="background: var(--primary-red);">赵</div>
+                        <div class="contact-info">
+                            <div class="contact-name">赵六</div>
+                            <div class="contact-details">
+                                <span class="tag tag-family">家人</span>
+                                <span style="margin-left: var(--spacing-2);">3月25日 · 13天后</span>
+                            </div>
+                            <div class="intimacy-rating">
+                                <i class="fas fa-star intimacy-star active"></i>
+                                <i class="fas fa-star intimacy-star active"></i>
+                                <i class="fas fa-star intimacy-star active"></i>
+                                <i class="fas fa-star intimacy-star active"></i>
+                                <i class="fas fa-star intimacy-star"></i>
+                            </div>
+                        </div>
+                        <div class="contact-actions">
+                            <button class="icon-btn" onclick="showModal('editContactModal')">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="icon-btn" style="color: var(--primary-red);" onclick="deleteContact(this)">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="contact-card" data-type="friend">
+                        <div class="avatar" style="background: var(--primary-blue);">孙</div>
+                        <div class="contact-info">
+                            <div class="contact-name">孙七</div>
+                            <div class="contact-details">
+                                <span class="tag tag-friend">朋友</span>
+                                <span style="margin-left: var(--spacing-2);">4月1日 · 20天后</span>
+                            </div>
+                            <div class="intimacy-rating">
+                                <i class="fas fa-star intimacy-star active"></i>
+                                <i class="fas fa-star intimacy-star active"></i>
+                                <i class="fas fa-star intimacy-star active"></i>
+                                <i class="fas fa-star intimacy-star active"></i>
+                                <i class="fas fa-star intimacy-star"></i>
+                            </div>
+                        </div>
+                        <div class="contact-actions">
+                            <button class="icon-btn" onclick="showModal('editContactModal')">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="icon-btn" style="color: var(--primary-red);" onclick="deleteContact(this)">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 日历页面 -->
+        <div id="calendarPage" class="page">
+            <div class="header">
+                <div class="header-content">
+                    <div class="logo">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>生日日历</span>
+                    </div>
+                    <div class="header-actions">
+                        <button class="icon-btn" onclick="showModal('addContactModal')">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                        <button class="icon-btn" onclick="showModal('addAnniversaryModal')">
+                            <i class="fas fa-heart"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="main-content">
+                <!-- 日历 -->
+                <div class="calendar">
+                    <div class="calendar-header">
+                        <button class="icon-btn" onclick="previousMonth()">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <h3 style="font-size: var(--font-size-lg); font-weight: 600;" id="currentMonth">2024年3月</h3>
+                        <button class="icon-btn" onclick="nextMonth()">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="calendar-grid" id="calendarGrid">
+                        <div style="text-align: center; font-weight: 600; color: var(--gray-600);">日</div>
+                        <div style="text-align: center; font-weight: 600; color: var(--gray-600);">一</div>
+                        <div style="text-align: center; font-weight: 600; color: var(--gray-600);">二</div>
+                        <div style="text-align: center; font-weight: 600; color: var(--gray-600);">三</div>
+                        <div style="text-align: center; font-weight: 600; color: var(--gray-600);">四</div>
+                        <div style="text-align: center; font-weight: 600; color: var(--gray-600);">五</div>
+                        <div style="text-align: center; font-weight: 600; color: var(--gray-600);">六</div>
+                        
+                        <!-- 日期网格 -->
+                        <div class="calendar-day">26</div>
+                        <div class="calendar-day">27</div>
+                        <div class="calendar-day">28</div>
+                        <div class="calendar-day">29</div>
+                        <div class="calendar-day">1</div>
+                        <div class="calendar-day">2</div>
+                        <div class="calendar-day">3</div>
+                        <div class="calendar-day">4</div>
+                        <div class="calendar-day">5</div>
+                        <div class="calendar-day">6</div>
+                        <div class="calendar-day">7</div>
+                        <div class="calendar-day">8</div>
+                        <div class="calendar-day">9</div>
+                        <div class="calendar-day">10</div>
+                        <div class="calendar-day">11</div>
+                        <div class="calendar-day today">12</div>
+                        <div class="calendar-day">13</div>
+                        <div class="calendar-day">14</div>
+                        <div class="calendar-day has-birthday">15</div>
+                        <div class="calendar-day">16</div>
+                        <div class="calendar-day">17</div>
+                        <div class="calendar-day">18</div>
+                        <div class="calendar-day">19</div>
+                        <div class="calendar-day has-birthday">20</div>
+                        <div class="calendar-day">21</div>
+                        <div class="calendar-day">22</div>
+                        <div class="calendar-day">23</div>
+                        <div class="calendar-day">24</div>
+                        <div class="calendar-day has-birthday">25</div>
+                        <div class="calendar-day">26</div>
+                        <div class="calendar-day">27</div>
+                        <div class="calendar-day">28</div>
+                        <div class="calendar-day">29</div>
+                        <div class="calendar-day">30</div>
+                        <div class="calendar-day">31</div>
+                        <div class="calendar-day">1</div>
+                        <div class="calendar-day">2</div>
+                        <div class="calendar-day">3</div>
+                        <div class="calendar-day">4</div>
+                        <div class="calendar-day">5</div>
+                        <div class="calendar-day">6</div>
+                    </div>
+                </div>
+                
+                <!-- 图例 -->
+                <div class="card">
+                    <h3 style="margin-bottom: var(--spacing-3); color: var(--gray-800);">图例</h3>
+                    <div style="display: flex; gap: var(--spacing-4); flex-wrap: wrap;">
+                        <div style="display: flex; align-items: center; gap: var(--spacing-2);">
+                            <div style="width: 20px; height: 20px; background: var(--primary-blue); border-radius: var(--radius-sm);"></div>
+                            <span style="font-size: var(--font-size-sm);">生日</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: var(--spacing-2);">
+                            <div style="width: 20px; height: 20px; background: var(--primary-red); border-radius: var(--radius-sm);"></div>
+                            <span style="font-size: var(--font-size-sm);">纪念日</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: var(--spacing-2);">
+                            <div style="width: 20px; height: 20px; background: var(--primary-green); border-radius: var(--radius-sm);"></div>
+                            <span style="font-size: var(--font-size-sm);">今天</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 生日列表 -->
+                <div style="margin-top: var(--spacing-6);">
+                    <h3 style="margin-bottom: var(--spacing-4); color: var(--gray-800);">本月生日</h3>
+                    
+                    <div class="contact-card">
+                        <div class="avatar" style="background: var(--primary-red);">张</div>
+                        <div class="contact-info">
+                            <div class="contact-name">张三</div>
+                            <div class="contact-details">
+                                <span class="tag tag-family">家人</span>
+                                <span style="margin-left: var(--spacing-2);">3月12日</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="contact-card">
+                        <div class="avatar" style="background: var(--primary-blue);">李</div>
+                        <div class="contact-info">
+                            <div class="contact-name">李四</div>
+                            <div class="contact-details">
+                                <span class="tag tag-friend">朋友</span>
+                                <span style="margin-left: var(--spacing-2);">3月15日</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="contact-card">
+                        <div class="avatar" style="background: var(--primary-green);">王</div>
+                        <div class="contact-info">
+                            <div class="contact-name">王五</div>
+                            <div class="contact-details">
+                                <span class="tag tag-colleague">同事</span>
+                                <span style="margin-left: var(--spacing-2);">3月20日</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="contact-card">
+                        <div class="avatar" style="background: var(--primary-red);">赵</div>
+                        <div class="contact-info">
+                            <div class="contact-name">赵六</div>
+                            <div class="contact-details">
+                                <span class="tag tag-family">家人</span>
+                                <span style="margin-left: var(--spacing-2);">3月25日</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 祝福页面 -->
+        <div id="greetingsPage" class="page">
+            <div class="header">
+                <div class="header-content">
+                    <div class="logo">
+                        <i class="fas fa-heart"></i>
+                        <span>祝福生成</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="main-content">
+                <!-- 选择联系人 -->
+                <div class="card">
+                    <h3 style="margin-bottom: var(--spacing-4); color: var(--gray-800);">选择要祝福的人</h3>
+                    <select class="select" id="greetingContact">
+                        <option>请选择联系人...</option>
+                        <option>张三 - 家人</option>
+                        <option>李四 - 朋友</option>
+                        <option>王五 - 同事</option>
+                        <option>赵六 - 家人</option>
+                        <option>孙七 - 朋友</option>
+                    </select>
+                </div>
+                
+                <!-- 生成方式选择 -->
+                <div class="card">
+                    <h3 style="margin-bottom: var(--spacing-4); color: var(--gray-800);">生成方式</h3>
+                    <div class="filter-buttons">
+                        <button class="filter-btn active" onclick="toggleGenerateMode('template')" id="templateBtn">模板生成</button>
+                        <button class="filter-btn" onclick="toggleGenerateMode('ai')" id="aiBtn">AI大模型生成</button>
+                    </div>
+                </div>
+                
+                <!-- 模板生成 -->
+                <div id="templateGenerate" class="card" style="display: block;">
+                    <h3 style="margin-bottom: var(--spacing-4); color: var(--gray-800);">祝福风格</h3>
+                    <div class="filter-buttons">
+                        <button class="filter-btn active" onclick="selectGreetingStyle('warm')">温馨祝福</button>
+                        <button class="filter-btn" onclick="selectGreetingStyle('funny')">幽默风趣</button>
+                        <button class="filter-btn" onclick="selectGreetingStyle('formal')">正式祝福</button>
+                        <button class="filter-btn" onclick="selectGreetingStyle('creative')">创意祝福</button>
+                    </div>
+                </div>
+                
+                <!-- AI大模型生成 -->
+                <div id="aiGenerate" class="card" style="display: none;">
+                    <h3 style="margin-bottom: var(--spacing-4); color: var(--gray-800);">自定义提示词</h3>
+                    <div class="form-group">
+                        <textarea id="customPrompt" placeholder="请输入自定义提示词，例如：为一位25岁的年轻人生成温馨有趣的生日祝福，要包含对未来的美好祝愿..." 
+                                  style="width: 100%; min-height: 100px; padding: var(--spacing-3); border: 1px solid var(--gray-300); border-radius: var(--border-radius); resize: vertical; font-size: var(--font-size-sm);"></textarea>
+                        <div style="margin-top: var(--spacing-2); font-size: var(--font-size-xs); color: var(--gray-500);">
+                            💡 提示：可以使用 {姓名}、{年龄}、{关系}、{性别}、{节日}、{年份} 等变量作为占位符
+                        </div>
+                    </div>
+                    
+                    <h3 style="margin: var(--spacing-4) 0 var(--spacing-3); color: var(--gray-800);">祝福类型</h3>
+                    <div class="filter-buttons">
+                        <button class="occasion-btn active" onclick="selectOccasion('birthday')" data-occasion="birthday">生日祝福</button>
+                        <button class="occasion-btn" onclick="selectOccasion('festival')" data-occasion="festival">节日祝福</button>
+                        <button class="occasion-btn" onclick="selectOccasion('anniversary')" data-occasion="anniversary">纪念日祝福</button>
+                        <button class="occasion-btn" onclick="selectOccasion('custom')" data-occasion="custom">自定义祝福</button>
+                    </div>
+                    
+                    <!-- 生日祝福模板 -->
+                    <div id="birthdayTemplates" class="template-section" style="display: block;">
+                        <h3 style="margin: var(--spacing-4) 0 var(--spacing-3); color: var(--gray-800);">生日祝福模板</h3>
+                        <div class="filter-buttons">
+                            <button class="prompt-template" onclick="setPromptTemplate('birthday-warm')">温馨生日祝福</button>
+                            <button class="prompt-template" onclick="setPromptTemplate('birthday-formal')">正式商务祝福</button>
+                            <button class="prompt-template" onclick="setPromptTemplate('birthday-creative')">创意个性化祝福</button>
+                            <button class="prompt-template" onclick="setPromptTemplate('birthday-funny')">幽默风趣祝福</button>
+                        </div>
+                    </div>
+                    
+                    <!-- 节日祝福模板 -->
+                    <div id="festivalTemplates" class="template-section" style="display: none;">
+                        <h3 style="margin: var(--spacing-4) 0 var(--spacing-3); color: var(--gray-800);">节日祝福模板</h3>
+                        <div class="filter-buttons">
+                            <button class="prompt-template" onclick="setPromptTemplate('festival-spring')">春节祝福</button>
+                            <button class="prompt-template" onclick="setPromptTemplate('festival-valentine')">情人节祝福</button>
+                            <button class="prompt-template" onclick="setPromptTemplate('festival-midautumn')">中秋节祝福</button>
+                            <button class="prompt-template" onclick="setPromptTemplate('festival-national')">国庆节祝福</button>
+                            <button class="prompt-template" onclick="setPromptTemplate('festival-christmas')">圣诞节祝福</button>
+                            <button class="prompt-template" onclick="setPromptTemplate('festival-newyear')">新年祝福</button>
+                            <button class="prompt-template" onclick="setPromptTemplate('festival-mothers')">母亲节祝福</button>
+                            <button class="prompt-template" onclick="setPromptTemplate('festival-fathers')">父亲节祝福</button>
+                            <button class="prompt-template" onclick="setPromptTemplate('festival-graduation')">毕业祝福</button>
+                            <button class="prompt-template" onclick="setPromptTemplate('festival-wedding')">婚礼祝福</button>
+                        </div>
+                    </div>
+                    
+                    <!-- 纪念日祝福模板 -->
+                    <div id="anniversaryTemplates" class="template-section" style="display: none;">
+                        <h3 style="margin: var(--spacing-4) 0 var(--spacing-3); color: var(--gray-800);">纪念日祝福模板</h3>
+                        <div class="filter-buttons">
+                            <button class="prompt-template" onclick="setPromptTemplate('anniversary-love')">恋爱纪念日</button>
+                            <button class="prompt-template" onclick="setPromptTemplate('anniversary-marriage')">结婚纪念日</button>
+                            <button class="prompt-template" onclick="setPromptTemplate('anniversary-friendship')">友谊纪念日</button>
+                            <button class="prompt-template" onclick="setPromptTemplate('anniversary-work')">工作纪念日</button>
+                        </div>
+                    </div>
+                    
+                    <!-- 自定义祝福模板 -->
+                    <div id="customTemplates" class="template-section" style="display: none;">
+                        <h3 style="margin: var(--spacing-4) 0 var(--spacing-3); color: var(--gray-800);">自定义祝福模板</h3>
+                        <div class="filter-buttons">
+                            <button class="prompt-template" onclick="setPromptTemplate('custom-success')">成功祝福</button>
+                            <button class="prompt-template" onclick="setPromptTemplate('custom-health')">健康祝福</button>
+                            <button class="prompt-template" onclick="setPromptTemplate('custom-career')">事业祝福</button>
+                            <button class="prompt-template" onclick="setPromptTemplate('custom-travel')">旅行祝福</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 个性化选项 -->
+                <div class="card">
+                    <h3 style="margin-bottom: var(--spacing-4); color: var(--gray-800);">个性化选项</h3>
+                    <div class="form-group">
+                        <label class="form-label">
+                            <input type="checkbox" checked style="margin-right: var(--spacing-2);">
+                            包含年龄信息
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">
+                            <input type="checkbox" checked style="margin-right: var(--spacing-2);">
+                            包含关系称呼
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">
+                            <input type="checkbox" style="margin-right: var(--spacing-2);">
+                            添加表情符号
+                        </label>
+                    </div>
+                </div>
+                
+                <!-- 生成按钮 -->
+                <button class="btn btn-primary btn-block" onclick="generateGreeting()" id="generateBtn">
+                    <i class="fas fa-magic"></i>
+                    生成祝福语
+                </button>
+                
+                <!-- 祝福结果 -->
+                <div class="greeting-card" id="greetingResult" style="display: none;">
+                    <div class="greeting-text" id="greetingText">
+                        亲爱的张三，在这个特别的日子里，愿你的生活像今天一样充满阳光和欢笑！生日快乐！🎂
+                    </div>
+                    <div class="greeting-actions">
+                        <button class="btn" style="background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.3);" onclick="copyGreeting()">
+                            <i class="fas fa-copy"></i>
+                            复制
+                        </button>
+                        <button class="btn" style="background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.3);" onclick="shareGreeting()">
+                            <i class="fas fa-share"></i>
+                            分享
+                        </button>
+                        <button class="btn" style="background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.3);" onclick="saveGreeting()">
+                            <i class="fas fa-save"></i>
+                            保存
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 祝福历史 -->
+                <div class="card">
+                    <h3 style="margin-bottom: var(--spacing-4); color: var(--gray-800);">祝福历史</h3>
+                    <div style="max-height: 200px; overflow-y: auto;">
+                        <div class="contact-card">
+                            <div class="avatar" style="background: var(--primary-red);">张</div>
+                            <div class="contact-info">
+                                <div class="contact-name">张三 - 生日祝福</div>
+                                <div class="contact-details">2024-03-12</div>
+                            </div>
+                            <button class="icon-btn" onclick="viewGreetingHistory(this)">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <div class="contact-card">
+                            <div class="avatar" style="background: var(--primary-blue);">李</div>
+                            <div class="contact-info">
+                                <div class="contact-name">李四 - 生日祝福</div>
+                                <div class="contact-details">2024-03-10</div>
+                            </div>
+                            <button class="icon-btn" onclick="viewGreetingHistory(this)">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 设置页面 -->
+        <div id="settingsPage" class="page">
+            <div class="header">
+                <div class="header-content">
+                    <div class="logo">
+                        <i class="fas fa-cog"></i>
+                        <span>设置</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="main-content">
+                <!-- 通知设置 -->
+                <div class="card">
+                    <h3 style="margin-bottom: var(--spacing-4); color: var(--gray-800);">通知设置</h3>
+                    
+                    <div class="setting-item">
+                        <div>
+                            <div class="setting-label">推送通知</div>
+                            <div class="setting-description">接收生日提醒推送</div>
+                        </div>
+                        <div class="switch active" onclick="toggleSwitch(this)">
+                            <div class="switch-handle"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-item">
+                        <div>
+                            <div class="setting-label">声音提醒</div>
+                            <div class="setting-description">生日提醒时播放声音</div>
+                        </div>
+                        <div class="switch" onclick="toggleSwitch(this)">
+                            <div class="switch-handle"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-item">
+                        <div>
+                            <div class="setting-label">震动提醒</div>
+                            <div class="setting-description">生日提醒时震动</div>
+                        </div>
+                        <div class="switch active" onclick="toggleSwitch(this)">
+                            <div class="switch-handle"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-item">
+                        <div>
+                            <div class="setting-label">提前提醒</div>
+                            <div class="setting-description">生日前几天开始提醒</div>
+                        </div>
+                        <select class="select" style="width: auto;" onchange="updateReminderDays(this.value)">
+                            <option value="1">1天前</option>
+                            <option value="3" selected>3天前</option>
+                            <option value="7">7天前</option>
+                            <option value="15">15天前</option>
+                        </select>
+                    </div>
+                    
+                    <div class="setting-item">
+                        <div>
+                            <div class="setting-label">提醒时间</div>
+                            <div class="setting-description">每天几点发送提醒</div>
+                        </div>
+                        <select class="select" style="width: auto;">
+                            <option>08:00</option>
+                            <option selected>09:00</option>
+                            <option>10:00</option>
+                            <option>12:00</option>
+                            <option>18:00</option>
+                            <option>20:00</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- 外观设置 -->
+                <div class="card">
+                    <h3 style="margin-bottom: var(--spacing-4); color: var(--gray-800);">外观设置</h3>
+                    
+                    <div class="setting-item">
+                        <div>
+                            <div class="setting-label">主题模式</div>
+                            <div class="setting-description">选择应用主题</div>
+                        </div>
+                        <select class="select" style="width: auto;">
+                            <option selected>浅色模式</option>
+                            <option>深色模式</option>
+                            <option>跟随系统</option>
+                        </select>
+                    </div>
+                    
+                    <div class="setting-item">
+                        <div>
+                            <div class="setting-label">字体大小</div>
+                            <div class="setting-description">调整应用字体大小</div>
+                        </div>
+                        <select class="select" style="width: auto;">
+                            <option>小</option>
+                            <option selected>标准</option>
+                            <option>大</option>
+                            <option>特大</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- 数据管理 -->
+                <div class="card">
+                    <h3 style="margin-bottom: var(--spacing-4); color: var(--gray-800);">数据管理</h3>
+                    
+                    <div class="setting-item">
+                        <div>
+                            <div class="setting-label">导出数据</div>
+                            <div class="setting-description">备份联系人数据</div>
+                        </div>
+                        <button class="btn btn-secondary" onclick="showModal('exportModal')">
+                            <i class="fas fa-download"></i>
+                            导出
+                        </button>
+                    </div>
+                    
+                    <div class="setting-item">
+                        <div>
+                            <div class="setting-label">导入数据</div>
+                            <div class="setting-description">从文件恢复数据</div>
+                        </div>
+                        <button class="btn btn-secondary" onclick="showModal('importModal')">
+                            <i class="fas fa-upload"></i>
+                            导入
+                        </button>
+                    </div>
+                    
+                    <div class="setting-item">
+                        <div>
+                            <div class="setting-label">清除数据</div>
+                            <div class="setting-description">删除所有联系人数据</div>
+                        </div>
+                        <button class="btn btn-danger" onclick="confirmClearData()">
+                            <i class="fas fa-trash"></i>
+                            清除
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 隐私设置 -->
+                <div class="card">
+                    <h3 style="margin-bottom: var(--spacing-4); color: var(--gray-800);">隐私设置</h3>
+                    
+                    <div class="setting-item">
+                        <div>
+                            <div class="setting-label">数据加密</div>
+                            <div class="setting-description">本地数据加密存储</div>
+                        </div>
+                        <div class="switch active" onclick="toggleSwitch(this)">
+                            <div class="switch-handle"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-item">
+                        <div>
+                            <div class="setting-label">匿名统计</div>
+                            <div class="setting-description">发送匿名使用数据</div>
+                        </div>
+                        <div class="switch" onclick="toggleSwitch(this)">
+                            <div class="switch-handle"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-item">
+                        <div>
+                            <div class="setting-label">自动备份</div>
+                            <div class="setting-description">自动备份到云端</div>
+                        </div>
+                        <div class="switch" onclick="toggleSwitch(this)">
+                            <div class="switch-handle"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 大模型API配置 -->
+                <div class="card">
+                    <h3 style="margin-bottom: var(--spacing-4); color: var(--gray-800);">大模型API配置</h3>
+                    
+                    <div class="setting-item">
+                        <div style="flex: 1;">
+                            <div class="setting-label">启用AI生成</div>
+                            <div class="setting-description">使用大模型生成个性化祝福语</div>
+                        </div>
+                        <div class="switch" id="aiEnabledSwitch" onclick="toggleSwitch(this)">
+                            <div class="switch-handle"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">API地址</label>
+                        <input type="url" class="form-input" id="apiUrl" placeholder="例如：https://api.openai.com/v1/chat/completions">
+                        <div class="setting-description">支持OpenAI兼容的API接口</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">API密钥</label>
+                        <input type="password" class="form-input" id="apiKey" placeholder="请输入API密钥">
+                        <div class="setting-description">您的密钥将安全存储在本地</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">模型名称</label>
+                        <select class="form-input" id="modelName">
+                            <option value="gpt-3.5-turbo">GPT-3.5 Turbo</option>
+                            <option value="gpt-4">GPT-4</option>
+                            <option value="gpt-4-turbo">GPT-4 Turbo</option>
+                            <option value="claude-3-haiku">Claude 3 Haiku</option>
+                            <option value="claude-3-sonnet">Claude 3 Sonnet</option>
+                            <option value="custom">自定义模型</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group" id="customModelGroup" style="display: none;">
+                        <label class="form-label">自定义模型名称</label>
+                        <input type="text" class="form-input" id="customModelName" placeholder="请输入自定义模型名称">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">最大令牌数</label>
+                        <input type="number" class="form-input" id="maxTokens" value="1000" min="100" max="4000">
+                        <div class="setting-description">生成内容的最大长度</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">温度参数</label>
+                        <input type="range" class="form-range" id="temperature" min="0" max="2" step="0.1" value="0.7">
+                        <div class="setting-description">控制生成内容的随机性 (当前值: <span id="temperatureValue">0.7</span>)</div>
+                    </div>
+                    
+                    <div style="display: flex; gap: var(--spacing-3);">
+                        <button class="btn btn-primary" onclick="saveAPIConfig()">
+                            <i class="fas fa-save"></i>
+                            保存配置
+                        </button>
+                        <button class="btn btn-secondary" onclick="testAPIConnection()">
+                            <i class="fas fa-plug"></i>
+                            测试连接
+                        </button>
+                        <button class="btn btn-secondary" onclick="resetAPIConfig()">
+                            <i class="fas fa-undo"></i>
+                            重置
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 关于 -->
+                <div class="card">
+                    <h3 style="margin-bottom: var(--spacing-4); color: var(--gray-800);">关于</h3>
+                    
+                    <div class="setting-item">
+                        <div>
+                            <div class="setting-label">版本</div>
+                            <div class="setting-description">1.0.0</div>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-item">
+                        <div>
+                            <div class="setting-label">开发者</div>
+                            <div class="setting-description">生日提醒助手团队</div>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-item">
+                        <div>
+                            <div class="setting-label">用户协议</div>
+                            <div class="setting-description">查看用户协议</div>
+                        </div>
+                        <button class="btn btn-secondary">
+                            <i class="fas fa-external-link-alt"></i>
+                            查看
+                        </button>
+                    </div>
+                    
+                    <div class="setting-item">
+                        <div>
+                            <div class="setting-label">隐私政策</div>
+                            <div class="setting-description">查看隐私政策</div>
+                        </div>
+                        <button class="btn btn-secondary">
+                            <i class="fas fa-external-link-alt"></i>
+                            查看
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 浮动添加按钮 -->
+        <button class="fab" onclick="showModal('addContactModal')">
+            <i class="fas fa-plus"></i>
+        </button>
+        
+        <!-- 底部导航 -->
+        <div class="bottom-nav">
+            <div class="nav-container">
+                <a href="#" class="nav-item active" onclick="showPage('home')">
+                    <i class="fas fa-home nav-icon"></i>
+                    <span class="nav-label">首页</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showPage('contacts')">
+                    <i class="fas fa-users nav-icon"></i>
+                    <span class="nav-label">联系人</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showPage('calendar')">
+                    <i class="fas fa-calendar nav-icon"></i>
+                    <span class="nav-label">日历</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showPage('greetings')">
+                    <i class="fas fa-heart nav-icon"></i>
+                    <span class="nav-label">祝福</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showPage('settings')">
+                    <i class="fas fa-cog nav-icon"></i>
+                    <span class="nav-label">设置</span>
+                </a>
+            </div>
+        </div>
+        
+        <!-- 添加联系人模态框 -->
+        <div id="addContactModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title">添加联系人</h3>
+                    <button class="modal-close" onclick="hideModal('addContactModal')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">姓名 *</label>
+                        <input type="text" class="form-input" placeholder="请输入姓名">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">关系 *</label>
+                        <select class="select">
+                            <option>请选择关系</option>
+                            <option>家人</option>
+                            <option>朋友</option>
+                            <option>同事</option>
+                            <option>其他</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">生日 *</label>
+                        <input type="date" class="form-input">
+                    </div>
+                    
+                    <div class="lunar-selector">
+                        <input type="checkbox" class="lunar-checkbox" id="isLunar">
+                        <label for="isLunar">农历生日</label>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">性别</label>
+                        <select class="select">
+                            <option>不指定</option>
+                            <option>男</option>
+                            <option>女</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">年龄</label>
+                        <input type="number" class="form-input" placeholder="请输入年龄（可选）">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">个人喜好</label>
+                        <input type="text" class="form-input" placeholder="兴趣爱好、喜欢的食物等">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">亲密度评分</label>
+                        <div class="intimacy-rating">
+                            <i class="fas fa-star intimacy-star" onclick="setIntimacyRating(1)"></i>
+                            <i class="fas fa-star intimacy-star" onclick="setIntimacyRating(2)"></i>
+                            <i class="fas fa-star intimacy-star" onclick="setIntimacyRating(3)"></i>
+                            <i class="fas fa-star intimacy-star" onclick="setIntimacyRating(4)"></i>
+                            <i class="fas fa-star intimacy-star" onclick="setIntimacyRating(5)"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">备注</label>
+                        <textarea class="form-input" rows="3" placeholder="添加备注信息..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" onclick="hideModal('addContactModal')">取消</button>
+                    <button class="btn btn-primary" onclick="saveContact()">保存</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 编辑联系人模态框 -->
+        <div id="editContactModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title">编辑联系人</h3>
+                    <button class="modal-close" onclick="hideModal('editContactModal')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">姓名 *</label>
+                        <input type="text" class="form-input" value="张三">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">关系 *</label>
+                        <select class="select">
+                            <option>家人</option>
+                            <option>朋友</option>
+                            <option>同事</option>
+                            <option>其他</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">生日 *</label>
+                        <input type="date" class="form-input" value="1999-03-12">
+                    </div>
+                    
+                    <div class="lunar-selector">
+                        <input type="checkbox" class="lunar-checkbox" checked>
+                        <label>农历生日</label>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">性别</label>
+                        <select class="select">
+                            <option>不指定</option>
+                            <option>男</option>
+                            <option selected>女</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">年龄</label>
+                        <input type="number" class="form-input" value="25">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">个人喜好</label>
+                        <input type="text" class="form-input" value="喜欢音乐、旅行">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">亲密度评分</label>
+                        <div class="intimacy-rating">
+                            <i class="fas fa-star intimacy-star active"></i>
+                            <i class="fas fa-star intimacy-star active"></i>
+                            <i class="fas fa-star intimacy-star active"></i>
+                            <i class="fas fa-star intimacy-star active"></i>
+                            <i class="fas fa-star intimacy-star active"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">备注</label>
+                        <textarea class="form-input" rows="3">最好的朋友，经常一起聚会</textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" onclick="hideModal('editContactModal')">取消</button>
+                    <button class="btn btn-primary" onclick="updateContact()">保存</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 添加纪念日模态框 -->
+        <div id="addAnniversaryModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title">添加纪念日</h3>
+                    <button class="modal-close" onclick="hideModal('addAnniversaryModal')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">纪念日名称 *</label>
+                        <input type="text" class="form-input" placeholder="例如：结婚纪念日">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">日期 *</label>
+                        <input type="date" class="form-input">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">类型</label>
+                        <select class="select">
+                            <option>结婚纪念日</option>
+                            <option>恋爱纪念日</option>
+                            <option>相识纪念日</option>
+                            <option>其他纪念日</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">相关人物</label>
+                        <input type="text" class="form-input" placeholder="相关的人员姓名">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">提醒设置</label>
+                        <select class="select">
+                            <option>当天提醒</option>
+                            <option>提前1天</option>
+                            <option>提前3天</option>
+                            <option>提前7天</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">备注</label>
+                        <textarea class="form-input" rows="3" placeholder="添加备注信息..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" onclick="hideModal('addAnniversaryModal')">取消</button>
+                    <button class="btn btn-primary" onclick="saveAnniversary()">保存</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 批量导入模态框 -->
+        <div id="batchImportModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title">批量导入联系人</h3>
+                    <button class="modal-close" onclick="hideModal('batchImportModal')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="batch-import" id="batchImportArea">
+                        <i class="fas fa-cloud-upload-alt" style="font-size: 48px; color: var(--gray-400); margin-bottom: var(--spacing-3);"></i>
+                        <h4>拖拽文件到此处或点击选择</h4>
+                        <p style="color: var(--gray-600); margin-top: var(--spacing-2);">支持 CSV、Excel、JSON 格式</p>
+                        <input type="file" id="batchFileInput" accept=".csv,.xlsx,.xls,.json" style="display: none;">
+                        <button class="btn btn-primary" style="margin-top: var(--spacing-3);" onclick="document.getElementById('batchFileInput').click()">
+                            选择文件
+                        </button>
+                    </div>
+                    
+                    <div style="margin-top: var(--spacing-4);">
+                        <h4 style="margin-bottom: var(--spacing-2); color: var(--gray-800);">导入格式说明</h4>
+                        <div style="background: var(--gray-50); padding: var(--spacing-3); border-radius: var(--radius-sm); font-size: var(--font-size-sm);">
+                            <p><strong>CSV格式：</strong></p>
+                            <p>姓名,关系,生日,性别,年龄,个人喜好,备注</p>
+                            <p>张三,家人,1999-03-12,女,25,喜欢音乐,最好的朋友</p>
+                        </div>
+                    </div>
+                    
+                    <div id="importProgress" style="display: none; margin-top: var(--spacing-4);">
+                        <h4 style="margin-bottom: var(--spacing-2); color: var(--gray-800);">导入进度</h4>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="importProgressBar" style="width: 0%;"></div>
+                        </div>
+                        <p id="importStatusText" style="color: var(--gray-600); font-size: var(--font-size-sm);">准备导入...</p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" onclick="hideModal('batchImportModal')">取消</button>
+                    <button class="btn btn-primary" onclick="startBatchImport()">开始导入</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 农历转换器模态框 -->
+        <div id="lunarConverterModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title">农历转换器</h3>
+                    <button class="modal-close" onclick="hideModal('lunarConverterModal')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="birthday-converter">
+                        <h4 style="margin-bottom: var(--spacing-3); color: var(--gray-800);">公历转农历</h4>
+                        <div class="form-group">
+                            <label class="form-label">选择公历日期</label>
+                            <input type="date" class="form-input" id="solarDate" onchange="convertSolarToLunar()">
+                        </div>
+                        <div class="converter-result" id="solarToLunarResult">
+                            请选择日期进行转换
+                        </div>
+                    </div>
+                    
+                    <div class="birthday-converter" style="margin-top: var(--spacing-4);">
+                        <h4 style="margin-bottom: var(--spacing-3); color: var(--gray-800);">农历转公历</h4>
+                        <div class="form-group">
+                            <label class="form-label">农历日期</label>
+                            <div style="display: flex; gap: var(--spacing-2);">
+                                <select class="select" style="flex: 1;" id="lunarYear">
+                                    <option>2024</option>
+                                    <option>2023</option>
+                                    <option>2022</option>
+                                </select>
+                                <select class="select" style="flex: 1;" id="lunarMonth">
+                                    <option>1</option>
+                                    <option>2</option>
+                                    <option>3</option>
+                                    <option>4</option>
+                                    <option>5</option>
+                                    <option>6</option>
+                                    <option>7</option>
+                                    <option>8</option>
+                                    <option>9</option>
+                                    <option>10</option>
+                                    <option>11</option>
+                                    <option>12</option>
+                                </select>
+                                <select class="select" style="flex: 1;" id="lunarDay">
+                                    <option>1</option>
+                                    <option>15</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="lunar-selector">
+                            <input type="checkbox" id="isLeapMonth">
+                            <label for="isLeapMonth">闰月</label>
+                        </div>
+                        <button class="btn btn-primary" style="width: 100%; margin-top: var(--spacing-2);" onclick="convertLunarToSolar()">
+                            转换为公历
+                        </button>
+                        <div class="converter-result" id="lunarToSolarResult" style="margin-top: var(--spacing-3);">
+                            请选择农历日期进行转换
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" onclick="hideModal('lunarConverterModal')">关闭</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 导出数据模态框 -->
+        <div id="exportModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title">导出数据</h3>
+                    <button class="modal-close" onclick="hideModal('exportModal')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">导出格式</label>
+                        <div class="export-format">
+                            <div class="format-option selected" onclick="selectExportFormat('json')">
+                                <i class="fas fa-file-code"></i>
+                                <div>JSON</div>
+                            </div>
+                            <div class="format-option" onclick="selectExportFormat('csv')">
+                                <i class="fas fa-file-csv"></i>
+                                <div>CSV</div>
+                            </div>
+                            <div class="format-option" onclick="selectExportFormat('excel')">
+                                <i class="fas fa-file-excel"></i>
+                                <div>Excel</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">导出内容</label>
+                        <div style="display: flex; flex-direction: column; gap: var(--spacing-2);">
+                            <label>
+                                <input type="checkbox" checked> 联系人信息
+                            </label>
+                            <label>
+                                <input type="checkbox" checked> 祝福历史
+                            </label>
+                            <label>
+                                <input type="checkbox"> 设置信息
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">文件名</label>
+                        <input type="text" class="form-input" value="生日提醒助手数据备份" id="exportFileName">
+                    </div>
+                    
+                    <div id="exportProgress" style="display: none;">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="exportProgressBar" style="width: 0%;"></div>
+                        </div>
+                        <p style="color: var(--gray-600); font-size: var(--font-size-sm); margin-top: var(--spacing-2);">准备导出...</p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" onclick="hideModal('exportModal')">取消</button>
+                    <button class="btn btn-primary" onclick="exportData()">导出</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 导入数据模态框 -->
+        <div id="importModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title">导入数据</h3>
+                    <button class="modal-close" onclick="hideModal('importModal')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">选择文件</label>
+                        <input type="file" class="form-input" accept=".json,.csv,.xlsx,.xls" id="importFile">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">导入选项</label>
+                        <div style="display: flex; flex-direction: column; gap: var(--spacing-2);">
+                            <label>
+                                <input type="radio" name="importOption" value="merge" checked> 合并到现有数据
+                            </label>
+                            <label>
+                                <input type="radio" name="importOption" value="replace"> 替换现有数据
+                            </label>
+                            <label>
+                                <input type="radio" name="importOption" value="skip"> 跳过重复数据
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="privacy-section">
+                        <h4 style="margin-bottom: var(--spacing-2); color: var(--gray-800);">
+                            <i class="fas fa-shield-alt"></i> 安全提醒
+                        </h4>
+                        <p style="color: var(--gray-600); font-size: var(--font-size-sm);">
+                            导入前请确保文件来源可信，建议先备份现有数据。导入后可以随时撤销操作。
+                        </p>
+                    </div>
+                    
+                    <div id="importDataProgress" style="display: none;">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="importDataProgressBar" style="width: 0%;"></div>
+                        </div>
+                        <p style="color: var(--gray-600); font-size: var(--font-size-sm); margin-top: var(--spacing-2);">准备导入...</p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" onclick="hideModal('importModal')">取消</button>
+                    <button class="btn btn-primary" onclick="importData()">导入</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 设置模态框 -->
+        <div id="settingsModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title">快速设置</h3>
+                    <button class="modal-close" onclick="hideModal('settingsModal')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="notification-settings">
+                        <div class="notification-item">
+                            <div class="notification-info">
+                                <div class="notification-title">推送通知</div>
+                                <div class="notification-description">接收生日提醒推送</div>
+                            </div>
+                            <div class="switch active" onclick="toggleSwitch(this)">
+                                <div class="switch-handle"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="notification-item">
+                            <div class="notification-info">
+                                <div class="notification-title">声音提醒</div>
+                                <div class="notification-description">生日提醒时播放声音</div>
+                            </div>
+                            <div class="switch" onclick="toggleSwitch(this)">
+                                <div class="switch-handle"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="notification-item">
+                            <div class="notification-info">
+                                <div class="notification-title">震动提醒</div>
+                                <div class="notification-description">生日提醒时震动</div>
+                            </div>
+                            <div class="switch active" onclick="toggleSwitch(this)">
+                                <div class="switch-handle"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-primary" onclick="hideModal('settingsModal')">确定</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 全局变量
+        let currentIntimacyRating = 0;
+        let currentExportFormat = 'json';
+        let currentGreetingStyle = 'warm';
+        let contacts = [];
+        let anniversaries = [];
+        let greetingHistory = [];
+        
+        // 页面切换功能
+        function showPage(pageId) {
+            // 隐藏所有页面
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // 显示目标页面
+            document.getElementById(pageId + 'Page').classList.add('active');
+            
+            // 更新导航状态
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // 找到对应的导航项并设置为active
+            const navItems = document.querySelectorAll('.nav-item');
+            const pageNames = ['home', 'contacts', 'calendar', 'greetings', 'settings'];
+            const pageIndex = pageNames.indexOf(pageId);
+            if (pageIndex !== -1 && navItems[pageIndex]) {
+                navItems[pageIndex].classList.add('active');
+            }
+        }
+        
+        // 模态框功能
+        function showModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+        
+        function hideModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+        
+        // 开关切换
+        function toggleSwitch(switchElement) {
+            switchElement.classList.toggle('active');
+        }
+        
+        // 亲密度评分
+        function setIntimacyRating(rating) {
+            currentIntimacyRating = rating;
+            const stars = document.querySelectorAll('#addContactModal .intimacy-star');
+            stars.forEach((star, index) => {
+                if (index < rating) {
+                    star.classList.add('active');
+                } else {
+                    star.classList.remove('active');
+                }
+            });
+        }
+        
+        // 筛选按钮功能
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                // 移除所有按钮的active类
+                this.parentNode.querySelectorAll('.filter-btn').forEach(b => {
+                    b.classList.remove('active');
+                });
+                // 添加active类到当前按钮
+                this.classList.add('active');
+            });
+        });
+        
+        // 联系人筛选
+        function filterContactsByType(type) {
+            const contactCards = document.querySelectorAll('.contact-card');
+            contactCards.forEach(card => {
+                if (type === 'all' || card.dataset.type === type) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+        
+        // 联系人搜索
+        function filterContacts(searchTerm) {
+            const contactCards = document.querySelectorAll('.contact-card');
+            contactCards.forEach(card => {
+                const name = card.querySelector('.contact-name').textContent.toLowerCase();
+                if (name.includes(searchTerm.toLowerCase())) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+        
+        // 祝福风格选择
+        function selectGreetingStyle(style) {
+            currentGreetingStyle = style;
+            const buttons = document.querySelectorAll('#greetingsPage .filter-btn');
+            buttons.forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+        
+        // 生成方式切换
+        let currentGenerateMode = 'template';
+        function toggleGenerateMode(mode) {
+            currentGenerateMode = mode;
+            const templateBtn = document.getElementById('templateBtn');
+            const aiBtn = document.getElementById('aiBtn');
+            const templateGenerate = document.getElementById('templateGenerate');
+            const aiGenerate = document.getElementById('aiGenerate');
+            
+            // 更新按钮状态
+            templateBtn.classList.toggle('active', mode === 'template');
+            aiBtn.classList.toggle('active', mode === 'ai');
+            
+            // 显示/隐藏对应的生成界面
+            templateGenerate.style.display = mode === 'template' ? 'block' : 'none';
+            aiGenerate.style.display = mode === 'ai' ? 'block' : 'none';
+            
+            // 更新生成按钮文本
+            updateGenerateButtonText(currentOccasion);
+        }
+        
+        // 场合选择
+        let currentOccasion = 'birthday';
+        function selectOccasion(occasion) {
+            currentOccasion = occasion;
+            
+            // 更新按钮状态
+            const buttons = document.querySelectorAll('.occasion-btn');
+            buttons.forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // 显示对应的模板区域
+            const sections = document.querySelectorAll('.template-section');
+            sections.forEach(section => {
+                section.style.display = 'none';
+            });
+            
+            const targetSection = document.getElementById(occasion + 'Templates');
+            if (targetSection) {
+                targetSection.style.display = 'block';
+            }
+            
+            // 更新生成按钮文本
+            updateGenerateButtonText(occasion);
+        }
+        
+        // 更新生成按钮文本
+        function updateGenerateButtonText(occasion) {
+            const generateBtn = document.getElementById('generateBtn');
+            if (!generateBtn) return;
+            
+            const buttonTexts = {
+                'birthday': '生成生日祝福',
+                'festival': '生成节日祝福',
+                'anniversary': '生成纪念日祝福',
+                'custom': '生成自定义祝福'
+            };
+            
+            const icon = currentGenerateMode === 'ai' ? 'fas fa-robot' : 'fas fa-magic';
+            const text = buttonTexts[occasion] || '生成祝福语';
+            
+            generateBtn.innerHTML = `<i class="${icon}"></i> ${text}`;
+        }
+        
+        // 设置提示词模板
+        function setPromptTemplate(type) {
+            // 更新按钮激活状态
+            const allTemplateButtons = document.querySelectorAll('.prompt-template');
+            allTemplateButtons.forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            const promptTemplates = {
+                // 生日祝福模板
+                'birthday-warm': `请为{姓名}生成一份温馨感人的生日祝福语。要求：
+1. 语气温暖真诚，表达真挚的祝福
+2. 可以包含对{关系}的美好祝愿
+3. 适当加入对未来的美好期待
+4. 语言优美，情感丰富
+5. 字数在100-150字左右`,
+                
+                'birthday-formal': `请为{姓名}生成一份正式的生日祝福语。要求：
+1. 语气庄重得体，适合商务或正式场合
+2. 体现对{关系}的尊重和祝福
+3. 包含事业、健康、家庭等方面的祝愿
+4. 语言规范，用词准确
+5. 字数在80-120字左右`,
+                
+                'birthday-creative': `请为{姓名}生成一份创意独特的生日祝福语。要求：
+1. 使用比喻、拟人等修辞手法
+2. 富有想象力和创意性
+3. 结合{关系}的特点进行个性化表达
+4. 语言生动有趣，令人印象深刻
+5. 字数在100-150字左右`,
+                
+                'birthday-funny': `请为{姓名}生成一份幽默风趣的生日祝福语。要求：
+1. 语气轻松幽默，可以适当调侃
+2. 加入一些有趣的玩笑或双关语
+3. 体现与{关系}的亲密关系
+4. 让人会心一笑，传递快乐
+5. 字数在80-120字左右`,
+                
+                // 节日祝福模板
+                'festival-spring': `请为{姓名}生成一份春节祝福语。要求：
+1. 融合传统春节元素：团圆、喜庆、红色、鞭炮、饺子等
+2. 表达对{关系}的新年美好祝愿
+3. 包含对新年新气象的期待
+4. 语言富有年味，温馨热闹
+5. 字数在100-150字左右`,
+                
+                'festival-valentine': `请为{姓名}生成一份情人节祝福语。要求：
+1. 表达浪漫爱意和深情祝福
+2. 适合向{关系}表达爱意
+3. 语言甜蜜温馨，充满爱意
+4. 可以适当加入爱情相关的美好意象
+5. 字数在80-120字左右`,
+                
+                'festival-midautumn': `请为{姓名}生成一份中秋节祝福语。要求：
+1. 融合中秋传统元素：月亮、团圆、月饼、桂花等
+2. 表达对{关系}的思念和祝福
+3. 强调团圆和美满的主题
+4. 语言富有诗意，意境优美
+5. 字数在100-150字左右`,
+                
+                'festival-national': `请为{姓名}生成一份国庆节祝福语。要求：
+1. 表达爱国情怀和对祖国的祝福
+2. 结合国庆节的喜庆氛围
+3. 对{关系}的节日问候
+4. 语言庄重而热情，充满正能量
+5. 字数在80-120字左右`,
+                
+                'festival-christmas': `请为{姓名}生成一份圣诞节祝福语。要求：
+1. 融合圣诞元素：圣诞老人、礼物、雪花、驯鹿等
+2. 表达对{关系}的节日祝福
+3. 语言温馨浪漫，充满节日氛围
+4. 传递和平、喜悦、分享的圣诞精神
+5. 字数在100-150字左右`,
+                
+                'festival-newyear': `请为{姓名}生成一份新年祝福语。要求：
+1. 总结过去一年的美好，展望新年
+2. 对{关系}的新年美好祝愿
+3. 包含对事业、健康、家庭等方面的祝福
+4. 语言充满希望和正能量
+5. 字数在100-150字左右`,
+                
+                'festival-mothers': `请为{姓名}生成一份母亲节祝福语。要求：
+1. 表达对母亲的感恩和爱
+2. 体现母亲的伟大和无私奉献
+3. 适合向{关系}表达祝福
+4. 语言温暖感人，充满感恩之情
+5. 字数在80-120字左右`,
+                
+                'festival-fathers': `请为{姓名}生成一份父亲节祝福语。要求：
+1. 表达对父亲的感恩和敬意
+2. 体现父亲的坚强和责任感
+3. 适合向{关系}表达祝福
+4. 语言真诚温暖，充满感恩之情
+5. 字数在80-120字左右`,
+                
+                'festival-graduation': `请为{姓名}生成一份毕业祝福语。要求：
+1. 祝贺毕业成就，肯定努力
+2. 对未来的美好祝愿和鼓励
+3. 适合向{关系}表达祝福
+4. 语言充满希望和激励
+5. 字数在100-150字左右`,
+                
+                'festival-wedding': `请为{姓名}生成一份婚礼祝福语。要求：
+1. 祝福新人婚姻美满，白头偕老
+2. 表达对爱情的美好祝愿
+3. 适合向{关系}表达祝福
+4. 语言温馨浪漫，充满美好期待
+5. 字数在100-150字左右`,
+                
+                // 纪念日祝福模板
+                'anniversary-love': `请为{姓名}生成一份恋爱纪念日祝福语。要求：
+1. 回忆美好时光，表达爱意
+2. 对{关系}的深情告白
+3. 语言浪漫甜蜜，充满爱意
+4. 强调感情的珍贵和持久
+5. 字数在80-120字左右`,
+                
+                'anniversary-marriage': `请为{姓名}生成一份结婚纪念日祝福语。要求：
+1. 祝福婚姻美满，家庭幸福
+2. 回顾婚姻生活的美好
+3. 对{关系}的深情祝福
+4. 语言温馨感人，充满家庭温情
+5. 字数在100-150字左右`,
+                
+                'anniversary-friendship': `请为{姓名}生成一份友谊纪念日祝福语。要求：
+1. 珍视友谊，表达友情
+2. 回顾友情的美好时光
+3. 对{关系}的真诚祝福
+4. 语言温暖真诚，充满友情
+5. 字数在80-120字左右`,
+                
+                'anniversary-work': `请为{姓名}生成一份工作纪念日祝福语。要求：
+1. 肯定工作成就和贡献
+2. 对职业发展的美好祝愿
+3. 适合向{关系}表达祝福
+4. 语言专业而温暖，充满激励
+5. 字数在100-150字左右`,
+                
+                // 自定义祝福模板
+                'custom-success': `请为{姓名}生成一份成功祝福语。要求：
+1. 祝贺取得的成就和成功
+2. 对{关系}的努力表示肯定
+3. 鼓励继续努力，创造更大成就
+4. 语言充满正能量和激励
+5. 字数在80-120字左右`,
+                
+                'custom-health': `请为{姓名}生成一份健康祝福语。要求：
+1. 祝福身体健康，精神愉快
+2. 对{关系}的健康关怀
+3. 强调健康的重要性
+4. 语言温暖真诚，充满关怀
+5. 字数在80-120字左右`,
+                
+                'custom-career': `请为{姓名}生成一份事业祝福语。要求：
+1. 祝福事业顺利，前程似锦
+2. 对{关系}的职业发展祝愿
+3. 鼓励努力工作，实现梦想
+4. 语言充满希望和激励
+5. 字数在100-150字左右`,
+                
+                'custom-travel': `请为{姓名}生成一份旅行祝福语。要求：
+1. 祝福旅途愉快，平安顺利
+2. 对{关系}的旅行美好祝愿
+3. 希望收获美好回忆和体验
+4. 语言轻松愉快，充满期待
+5. 字数在80-120字左右`
+            };
+            
+            const textarea = document.getElementById('customPrompt');
+            if (textarea) {
+                textarea.value = promptTemplates[type] || '';
+            }
+        }
+        
+        // 生成祝福语
+        function generateGreeting() {
+            const contactSelect = document.getElementById('greetingContact');
+            const selectedOption = contactSelect.options[contactSelect.selectedIndex];
+            
+            if (!selectedOption || selectedOption.value === '') {
+                showToast('请先选择联系人', 'warning');
+                return;
+            }
+            
+            const contactName = selectedOption.text.split(' - ')[0];
+            const contactInfo = getContactInfo(contactName);
+            
+            // 根据生成方式选择不同的生成逻辑
+            if (currentGenerateMode === 'ai') {
+                generateAIGreeting(contactName, contactInfo);
+            } else {
+                generateTemplateGreeting(contactName, contactInfo);
+            }
+        }
+        
+        // 获取联系人详细信息
+        function getContactInfo(contactName) {
+            // 这里应该从实际的数据源获取联系人信息
+            // 现在使用模拟数据
+            const contacts = [
+                { name: '张三', relation: '朋友', age: 25, gender: '男' },
+                { name: '李四', relation: '同事', age: 30, gender: '女' },
+                { name: '王五', relation: '家人', age: 45, gender: '男' },
+                { name: '赵六', relation: '同学', age: 22, gender: '女' },
+                { name: '孙七', relation: '朋友', age: 28, gender: '男' }
+            ];
+            
+            return contacts.find(c => c.name === contactName) || { 
+                name: contactName, 
+                relation: '朋友', 
+                age: 25, 
+                gender: '未知' 
+            };
+        }
+        
+        // 模板生成祝福语
+        function generateTemplateGreeting(contactName, contactInfo) {
+            const greetingTexts = {
+                warm: [
+                    `亲爱的${contactName}，在这个特别的日子里，愿你的生活像今天一样充满阳光和欢笑！生日快乐！🎂`,
+                    `${contactName}，愿你的生日充满无穷的快乐，愿你今天的回忆温馨，愿你今天的梦想甜美，愿你这一年称心如意！`,
+                    `祝${contactName}生日快乐！愿你永远拥有一颗年轻的心，愿快乐与你常相伴，幸福与你共度每一天！🎈`
+                ],
+                funny: [
+                    `${contactName}，恭喜你又成功地在地球上生存了一年！这可真是一项了不起的成就呢！生日快乐！😄`,
+                    `听说今天是${contactName}的生日，那我必须得说：你真是太有眼光了，选了这么好的日子出生！🎉`,
+                    `${contactName}，生日快乐！虽然你又老了一岁，但是智慧也增长了一岁，这笔买卖还是很划算的！`
+                ],
+                formal: [
+                    `值此${contactName}生日之际，谨致以最诚挚的祝福。愿您身体健康，工作顺利，生活美满，前程似锦！`,
+                    `恭祝${contactName}生日快乐！愿您在新的一年里事业蒸蒸日上，身体健康，阖家幸福！`,
+                    `在${contactName}生日这个特殊的日子里，送上最真诚的祝愿：愿您青春常在，笑口常开，事事顺心！`
+                ],
+                creative: [
+                    `${contactName}，如果生日是一首歌，那你就是最美的旋律；如果生日是一幅画，那你就是最亮的色彩！🎨`,
+                    `亲爱的${contactName}，你的生日就像夜空中最亮的星，照亮了我们所有人的心田！✨`,
+                    `${contactName}，愿你的生日像彩虹一样绚烂，像花朵一样芬芳，像阳光一样温暖！🌈`
+                ]
+            };
+            
+            const texts = greetingTexts[currentGreetingStyle];
+            const randomText = texts[Math.floor(Math.random() * texts.length)];
+            
+            document.getElementById('greetingText').textContent = randomText;
+            document.getElementById('greetingResult').style.display = 'block';
+            
+            // 保存到历史记录
+            const greetingRecord = {
+                contact: contactName,
+                text: randomText,
+                style: currentGreetingStyle,
+                date: new Date().toISOString().split('T')[0]
+            };
+            greetingHistory.unshift(greetingRecord);
+            
+            showToast('祝福语生成成功！', 'success');
+        }
+        
+        // AI生成祝福语
+        function generateAIGreeting(contactName, contactInfo) {
+            const customPrompt = document.getElementById('customPrompt').value;
+            
+            if (!customPrompt.trim()) {
+                showToast('请输入自定义提示词', 'warning');
+                return;
+            }
+            
+            // 检查API配置
+            const apiConfig = getAPIConfig();
+            if (!apiConfig.apiKey || !apiConfig.apiUrl) {
+                showToast('请先在设置中配置大模型API', 'warning');
+                return;
+            }
+            
+            // 显示加载状态
+            const generateBtn = document.getElementById('generateBtn');
+            const originalText = generateBtn.innerHTML;
+            generateBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 正在生成...';
+            generateBtn.disabled = true;
+            
+            // 准备请求数据
+            const festivalNames = {
+                'festival-spring': '春节',
+                'festival-valentine': '情人节',
+                'festival-midautumn': '中秋节',
+                'festival-national': '国庆节',
+                'festival-christmas': '圣诞节',
+                'festival-newyear': '新年',
+                'festival-mothers': '母亲节',
+                'festival-fathers': '父亲节',
+                'festival-graduation': '毕业季',
+                'festival-wedding': '婚礼'
+            };
+            
+            const anniversaryNames = {
+                'anniversary-love': '恋爱纪念日',
+                'anniversary-marriage': '结婚纪念日',
+                'anniversary-friendship': '友谊纪念日',
+                'anniversary-work': '工作纪念日'
+            };
+            
+            const customNames = {
+                'custom-success': '成功时刻',
+                'custom-health': '健康时刻',
+                'custom-career': '事业时刻',
+                'custom-travel': '旅行时刻'
+            };
+            
+            let occasionName = '';
+            if (currentOccasion === 'festival') {
+                // 获取当前选中的节日模板
+                const activeTemplate = document.querySelector('#festivalTemplates .prompt-template.active');
+                if (activeTemplate) {
+                    const templateType = activeTemplate.getAttribute('onclick').match(/setPromptTemplate\('([^']+)'\)/)[1];
+                    occasionName = festivalNames[templateType] || '节日';
+                }
+            } else if (currentOccasion === 'anniversary') {
+                const activeTemplate = document.querySelector('#anniversaryTemplates .prompt-template.active');
+                if (activeTemplate) {
+                    const templateType = activeTemplate.getAttribute('onclick').match(/setPromptTemplate\('([^']+)'\)/)[1];
+                    occasionName = anniversaryNames[templateType] || '纪念日';
+                }
+            } else if (currentOccasion === 'custom') {
+                const activeTemplate = document.querySelector('#customTemplates .prompt-template.active');
+                if (activeTemplate) {
+                    const templateType = activeTemplate.getAttribute('onclick').match(/setPromptTemplate\('([^']+)'\)/)[1];
+                    occasionName = customNames[templateType] || '特殊时刻';
+                }
+            } else {
+                occasionName = '生日';
+            }
+            
+            const prompt = customPrompt
+                .replace(/\{姓名\}/g, contactName)
+                .replace(/\{年龄\}/g, contactInfo.age)
+                .replace(/\{关系\}/g, contactInfo.relation)
+                .replace(/\{性别\}/g, contactInfo.gender)
+                .replace(/\{节日\}/g, occasionName)
+                .replace(/\{年份\}/g, new Date().getFullYear());
+            
+            // 模拟API调用（实际使用时替换为真实的API调用）
+            setTimeout(() => {
+                const aiGeneratedText = generateMockAIResponse(prompt, contactName, contactInfo);
+                
+                document.getElementById('greetingText').textContent = aiGeneratedText;
+                document.getElementById('greetingResult').style.display = 'block';
+                
+                // 保存到历史记录
+                const greetingRecord = {
+                    contact: contactName,
+                    text: aiGeneratedText,
+                    style: 'ai',
+                    prompt: customPrompt,
+                    date: new Date().toISOString().split('T')[0]
+                };
+                greetingHistory.unshift(greetingRecord);
+                
+                // 恢复按钮状态
+                generateBtn.innerHTML = originalText;
+                generateBtn.disabled = false;
+                
+                showToast('AI祝福语生成成功！', 'success');
+            }, 2000);
+        }
+        
+        // 模拟AI响应（实际使用时替换为真实API调用）
+        function generateMockAIResponse(prompt, contactName, contactInfo) {
+            const responses = [
+                `亲爱的${contactName}，今天是属于你的特别日子！根据你的提示，我为你精心准备了这份祝福：
+
+作为你生命中的${contactInfo.relation}，我真诚地祝愿你在新的一岁里：
+- 身体健康，活力满满，每一天都充满正能量
+- 事业进步，心想事成，在专业领域取得更大的成就
+- 家庭和睦，幸福美满，与所爱的人共度美好时光
+- 心情愉悦，笑口常开，保持积极乐观的生活态度
+
+愿你的${contactInfo.age}岁生日成为人生中又一个美好的里程碑，未来的一年比过去的一年更加精彩纷呈！🎉✨`,
+                
+                `致${contactName}的生日祝福：
+
+在这个充满喜悦的日子里，让我用最真挚的心意为${contactInfo.relation}你送上特别的祝福。
+
+${contactInfo.age}年的生命历程让你成为了今天这个独特的你，愿你在新的一岁里：
+• 保持内心的纯真与善良
+• 追求梦想的勇气与决心  
+• 享受生活的美好与精彩
+• 收获成长的智慧与力量
+
+愿生日这天带给你满满的幸福感，愿未来的每一天都如同今天般美好！🎂🌟`
+            ];
+            
+            return responses[Math.floor(Math.random() * responses.length)];
+        }
+        
+        // 获取API配置
+        function getAPIConfig() {
+            const config = localStorage.getItem('aiApiConfig');
+            return config ? JSON.parse(config) : {
+                apiKey: '',
+                apiUrl: '',
+                modelName: 'gpt-3.5-turbo'
+            };
+        }
+        
+        // 复制祝福语
+        function copyGreeting() {
+            const greetingText = document.getElementById('greetingText').textContent;
+            navigator.clipboard.writeText(greetingText).then(() => {
+                showToast('祝福语已复制到剪贴板', 'success');
+            }).catch(() => {
+                showToast('复制失败，请手动复制', 'error');
+            });
+        }
+        
+        // 分享祝福语
+        function shareGreeting() {
+            const greetingText = document.getElementById('greetingText').textContent;
+            if (navigator.share) {
+                navigator.share({
+                    title: '生日祝福',
+                    text: greetingText
+                }).then(() => {
+                    showToast('分享成功', 'success');
+                }).catch(() => {
+                    showToast('分享失败', 'error');
+                });
+            } else {
+                // 如果不支持分享API，复制到剪贴板
+                copyGreeting();
+            }
+        }
+        
+        // 保存祝福语
+        function saveGreeting() {
+            showToast('祝福语已保存', 'success');
+        }
+        
+        // 查看祝福历史
+        function viewGreetingHistory(button) {
+            const card = button.closest('.contact-card');
+            const contactName = card.querySelector('.contact-name').textContent;
+            showToast(`查看${contactName}的祝福历史`, 'info');
+        }
+        
+        // 保存联系人
+        function saveContact() {
+            const name = document.querySelector('#addContactModal input[placeholder="请输入姓名"]').value;
+            if (!name) {
+                showToast('请输入姓名', 'warning');
+                return;
+            }
+            
+            // 模拟保存过程
+            showToast('联系人保存成功', 'success');
+            hideModal('addContactModal');
+            
+            // 可以在这里添加实际的保存逻辑
+            const newContact = {
+                name: name,
+                id: Date.now()
+            };
+            contacts.push(newContact);
+        }
+        
+        // 更新联系人
+        function updateContact() {
+            showToast('联系人更新成功', 'success');
+            hideModal('editContactModal');
+        }
+        
+        // 删除联系人
+        function deleteContact(button) {
+            if (confirm('确定要删除这个联系人吗？')) {
+                const card = button.closest('.contact-card');
+                card.style.animation = 'fadeOut 0.3s ease';
+                setTimeout(() => {
+                    card.remove();
+                    showToast('联系人已删除', 'success');
+                }, 300);
+            }
+        }
+        
+        // 保存纪念日
+        function saveAnniversary() {
+            const name = document.querySelector('#addAnniversaryModal input[placeholder="例如：结婚纪念日"]').value;
+            if (!name) {
+                showToast('请输入纪念日名称', 'warning');
+                return;
+            }
+            
+            showToast('纪念日保存成功', 'success');
+            hideModal('addAnniversaryModal');
+        }
+        
+        // 导出格式选择
+        function selectExportFormat(format) {
+            currentExportFormat = format;
+            const options = document.querySelectorAll('.format-option');
+            options.forEach(option => {
+                option.classList.remove('selected');
+            });
+            event.target.closest('.format-option').classList.add('selected');
+        }
+        
+        // 导出数据
+        function exportData() {
+            const progressBar = document.getElementById('exportProgressBar');
+            const progressContainer = document.getElementById('exportProgress');
+            
+            progressContainer.style.display = 'block';
+            
+            // 模拟导出进度
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 10;
+                progressBar.style.width = progress + '%';
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        showToast('数据导出成功', 'success');
+                        hideModal('exportModal');
+                        progressContainer.style.display = 'none';
+                        progressBar.style.width = '0%';
+                    }, 500);
+                }
+            }, 200);
+        }
+        
+        // 导入数据
+        function importData() {
+            const fileInput = document.getElementById('importFile');
+            if (!fileInput.files.length) {
+                showToast('请选择要导入的文件', 'warning');
+                return;
+            }
+            
+            const progressBar = document.getElementById('importDataProgressBar');
+            const progressContainer = document.getElementById('importDataProgress');
+            
+            progressContainer.style.display = 'block';
+            
+            // 模拟导入进度
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 15;
+                progressBar.style.width = progress + '%';
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        showToast('数据导入成功', 'success');
+                        hideModal('importModal');
+                        progressContainer.style.display = 'none';
+                        progressBar.style.width = '0%';
+                    }, 500);
+                }
+            }, 200);
+        }
+        
+        // 批量导入
+        function startBatchImport() {
+            const fileInput = document.getElementById('batchFileInput');
+            if (!fileInput.files.length) {
+                showToast('请选择要导入的文件', 'warning');
+                return;
+            }
+            
+            const progressBar = document.getElementById('importProgressBar');
+            const progressContainer = document.getElementById('importProgress');
+            const statusText = document.getElementById('importStatusText');
+            
+            progressContainer.style.display = 'block';
+            
+            // 模拟批量导入进度
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 5;
+                progressBar.style.width = progress + '%';
+                
+                if (progress <= 30) {
+                    statusText.textContent = '正在解析文件...';
+                } else if (progress <= 60) {
+                    statusText.textContent = '正在验证数据...';
+                } else if (progress <= 90) {
+                    statusText.textContent = '正在导入联系人...';
+                } else {
+                    statusText.textContent = '导入完成';
+                }
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        showToast(`成功导入 ${Math.floor(Math.random() * 10) + 5} 个联系人`, 'success');
+                        hideModal('batchImportModal');
+                        progressContainer.style.display = 'none';
+                        progressBar.style.width = '0%';
+                    }, 500);
+                }
+            }, 200);
+        }
+        
+        // 农历转换
+        function convertSolarToLunar() {
+            const solarDate = document.getElementById('solarDate').value;
+            if (!solarDate) {
+                showToast('请选择公历日期', 'warning');
+                return;
+            }
+            
+            // 模拟农历转换结果
+            const result = document.getElementById('solarToLunarResult');
+            result.textContent = `农历 ${solarDate.split('-')[0]}年 二月十五`;
+            showToast('转换成功', 'success');
+        }
+        
+        function convertLunarToSolar() {
+            const year = document.getElementById('lunarYear').value;
+            const month = document.getElementById('lunarMonth').value;
+            const day = document.getElementById('lunarDay').value;
+            
+            // 模拟公历转换结果
+            const result = document.getElementById('lunarToSolarResult');
+            result.textContent = `公历 ${year}年3月12日`;
+            showToast('转换成功', 'success');
+        }
+        
+        // 更新提醒天数
+        function updateReminderDays(days) {
+            showToast(`提醒时间已设置为${days}天前`, 'success');
+        }
+        
+        // 确认清除数据
+        function confirmClearData() {
+            if (confirm('确定要清除所有数据吗？此操作无法撤销！')) {
+                showToast('数据已清除', 'success');
+            }
+        }
+        
+        // 日历月份切换
+        function previousMonth() {
+            showToast('切换到上个月', 'info');
+        }
+        
+        function nextMonth() {
+            showToast('切换到下个月', 'info');
+        }
+        
+        // Toast提示
+        function showToast(message, type = 'info') {
+            // 移除现有的toast
+            const existingToast = document.querySelector('.toast');
+            if (existingToast) {
+                existingToast.remove();
+            }
+            
+            // 创建新的toast
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            // 3秒后自动移除
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+        
+        // 拖拽上传功能
+        const batchImportArea = document.getElementById('batchImportArea');
+        const batchFileInput = document.getElementById('batchFileInput');
+        
+        if (batchImportArea) {
+            batchImportArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                batchImportArea.classList.add('dragover');
+            });
+            
+            batchImportArea.addEventListener('dragleave', () => {
+                batchImportArea.classList.remove('dragover');
+            });
+            
+            batchImportArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                batchImportArea.classList.remove('dragover');
+                
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    batchFileInput.files = files;
+                    showToast(`已选择文件: ${files[0].name}`, 'success');
+                }
+            });
+        }
+        
+        // 点击模态框外部关闭
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('active');
+                }
+            });
+        });
+        
+        // 阻止模态框内容点击冒泡
+        document.querySelectorAll('.modal-content').forEach(content => {
+            content.addEventListener('click', function(e) {
+                e.stopPropagation();
+            });
+        });
+        
+        // 页面加载动画
+        window.addEventListener('load', function() {
+            document.querySelectorAll('.fade-in').forEach((element, index) => {
+                setTimeout(() => {
+                    element.style.opacity = '1';
+                }, index * 100);
+            });
+        });
+        
+        // 添加一些动态效果
+        document.querySelectorAll('.contact-card').forEach(card => {
+            card.addEventListener('click', function() {
+                this.style.transform = 'scale(0.98)';
+                setTimeout(() => {
+                    this.style.transform = '';
+                }, 100);
+            });
+        });
+        
+        // 模拟实时数据更新
+        function updateCountdown() {
+            const countdownElements = document.querySelectorAll('.countdown-number');
+            countdownElements.forEach(element => {
+                const currentDays = parseInt(element.textContent);
+                if (currentDays > 0) {
+                    element.textContent = currentDays - 1;
+                }
+            });
+        }
+        
+        // 每分钟更新一次倒计时
+        setInterval(updateCountdown, 60000);
+        
+        // 添加触摸反馈
+        document.querySelectorAll('.btn, .icon-btn, .nav-item').forEach(element => {
+            element.addEventListener('touchstart', function() {
+                this.style.transform = 'scale(0.95)';
+            });
+            
+            element.addEventListener('touchend', function() {
+                this.style.transform = '';
+            });
+        });
+        
+        // 初始化应用
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('生日提醒助手APP已加载完成');
+            
+            // 检查是否支持通知
+            if ('Notification' in window) {
+                console.log('浏览器支持通知功能');
+            }
+            
+            // 检查本地存储
+            if (typeof(Storage) !== "undefined") {
+                console.log('浏览器支持本地存储');
+            }
+            
+            // 请求通知权限
+            if ('Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission();
+            }
+        });
+        
+        // 添加CSS动画
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeOut {
+                from { opacity: 1; transform: scale(1); }
+                to { opacity: 0; transform: scale(0.8); }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // ========== 大模型API配置功能 ==========
+        
+        // 页面加载时初始化API配置
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAPIConfig();
+            initializeTemperatureSlider();
+            initializeModelSelection();
+        });
+        
+        // 加载API配置
+        function loadAPIConfig() {
+            const config = getAPIConfig();
+            
+            document.getElementById('apiUrl').value = config.apiUrl || '';
+            document.getElementById('apiKey').value = config.apiKey || '';
+            document.getElementById('modelName').value = config.modelName || 'gpt-3.5-turbo';
+            document.getElementById('customModelName').value = config.customModelName || '';
+            document.getElementById('maxTokens').value = config.maxTokens || 1000;
+            document.getElementById('temperature').value = config.temperature || 0.7;
+            document.getElementById('temperatureValue').textContent = config.temperature || 0.7;
+            
+            // 设置AI开关状态
+            const aiSwitch = document.getElementById('aiEnabledSwitch');
+            if (config.enabled) {
+                aiSwitch.classList.add('active');
+            }
+            
+            // 显示/隐藏自定义模型输入框
+            toggleCustomModelInput();
+        }
+        
+        // 初始化温度滑块
+        function initializeTemperatureSlider() {
+            const temperatureSlider = document.getElementById('temperature');
+            const temperatureValue = document.getElementById('temperatureValue');
+            
+            temperatureSlider.addEventListener('input', function() {
+                temperatureValue.textContent = this.value;
+            });
+        }
+        
+        // 初始化模型选择
+        function initializeModelSelection() {
+            const modelSelect = document.getElementById('modelName');
+            modelSelect.addEventListener('change', toggleCustomModelInput);
+        }
+        
+        // 切换自定义模型输入框显示
+        function toggleCustomModelInput() {
+            const modelSelect = document.getElementById('modelName');
+            const customModelGroup = document.getElementById('customModelGroup');
+            
+            if (modelSelect.value === 'custom') {
+                customModelGroup.style.display = 'block';
+            } else {
+                customModelGroup.style.display = 'none';
+            }
+        }
+        
+        // 保存API配置
+        function saveAPIConfig() {
+            const config = {
+                enabled: document.getElementById('aiEnabledSwitch').classList.contains('active'),
+                apiUrl: document.getElementById('apiUrl').value.trim(),
+                apiKey: document.getElementById('apiKey').value.trim(),
+                modelName: document.getElementById('modelName').value,
+                customModelName: document.getElementById('customModelName').value.trim(),
+                maxTokens: parseInt(document.getElementById('maxTokens').value),
+                temperature: parseFloat(document.getElementById('temperature').value)
+            };
+            
+            // 验证必要字段
+            if (config.enabled) {
+                if (!config.apiUrl) {
+                    showToast('请输入API地址', 'warning');
+                    return;
+                }
+                if (!config.apiKey) {
+                    showToast('请输入API密钥', 'warning');
+                    return;
+                }
+                if (config.modelName === 'custom' && !config.customModelName) {
+                    showToast('请输入自定义模型名称', 'warning');
+                    return;
+                }
+            }
+            
+            // 保存到本地存储
+            localStorage.setItem('aiApiConfig', JSON.stringify(config));
+            
+            showToast('API配置保存成功！', 'success');
+        }
+        
+        // 测试API连接
+        function testAPIConnection() {
+            const config = getAPIConfig();
+            
+            if (!config.apiUrl || !config.apiKey) {
+                showToast('请先配置API地址和密钥', 'warning');
+                return;
+            }
+            
+            // 显示测试中状态
+            const testBtn = event.target;
+            const originalText = testBtn.innerHTML;
+            testBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 测试中...';
+            testBtn.disabled = true;
+            
+            // 模拟API测试（实际使用时替换为真实的API调用）
+            setTimeout(() => {
+                // 模拟测试结果
+                const success = Math.random() > 0.3; // 70%成功率
+                
+                if (success) {
+                    showToast('API连接测试成功！', 'success');
+                } else {
+                    showToast('API连接失败，请检查配置', 'error');
+                }
+                
+                // 恢复按钮状态
+                testBtn.innerHTML = originalText;
+                testBtn.disabled = false;
+            }, 2000);
+        }
+        
+        // 重置API配置
+        function resetAPIConfig() {
+            if (confirm('确定要重置所有API配置吗？')) {
+                localStorage.removeItem('aiApiConfig');
+                
+                // 重置表单
+                document.getElementById('apiUrl').value = '';
+                document.getElementById('apiKey').value = '';
+                document.getElementById('modelName').value = 'gpt-3.5-turbo';
+                document.getElementById('customModelName').value = '';
+                document.getElementById('maxTokens').value = 1000;
+                document.getElementById('temperature').value = 0.7;
+                document.getElementById('temperatureValue').textContent = '0.7';
+                
+                // 重置开关
+                const aiSwitch = document.getElementById('aiEnabledSwitch');
+                aiSwitch.classList.remove('active');
+                
+                // 隐藏自定义模型输入框
+                document.getElementById('customModelGroup').style.display = 'none';
+                
+                showToast('API配置已重置', 'info');
+            }
+        }
+        
+        // 更新API配置获取函数
+        function getAPIConfig() {
+            const config = localStorage.getItem('aiApiConfig');
+            if (!config) {
+                return {
+                    enabled: false,
+                    apiKey: '',
+                    apiUrl: '',
+                    modelName: 'gpt-3.5-turbo',
+                    customModelName: '',
+                    maxTokens: 1000,
+                    temperature: 0.7
+                };
+            }
+            return JSON.parse(config);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "src": [
+    "pages/Index",
+    "pages/SimpleBirthdayApp",
+    "pages/TestPage",
+    "pages/ContactsPage",
+    "pages/CalendarPage",
+    "pages/GreetingsPage",
+    "pages/SettingsPage",
+    "pages/SearchPage",
+    "pages/StatisticsPage",
+    "pages/contacts/ContactEditPage",
+    "pages/contacts/ContactImportPage",
+    "pages/contacts/ContactDetailPage",
+    "pages/greetings/GreetingSendPage",
+    "pages/todo/TodoEditPage",
+    "pages/settings/LLMConfigPage",
+    "pages/ContactListPage",
+    "pages/SendGreetingPage",
+    "pages/EditContactPage"
+  ]
+}

@@ -1,0 +1,592 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "Birthday Reminder - Thoughtful birthday reminder app"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "Birthday Reminder Main Ability"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "Birthday Reminder"
+    },
+    {
+      "name": "app_name",
+      "value": "Birthday Reminder"
+    },
+    
+    // Common text
+    {
+      "name": "common_ok",
+      "value": "OK"
+    },
+    {
+      "name": "common_cancel",
+      "value": "Cancel"
+    },
+    {
+      "name": "common_save",
+      "value": "Save"
+    },
+    {
+      "name": "common_delete",
+      "value": "Delete"
+    },
+    {
+      "name": "common_edit",
+      "value": "Edit"
+    },
+    {
+      "name": "common_add",
+      "value": "Add"
+    },
+    {
+      "name": "common_search",
+      "value": "Search"
+    },
+    {
+      "name": "common_settings",
+      "value": "Settings"
+    },
+    {
+      "name": "common_back",
+      "value": "Back"
+    },
+    {
+      "name": "common_next",
+      "value": "Next"
+    },
+    {
+      "name": "common_previous",
+      "value": "Previous"
+    },
+    {
+      "name": "common_loading",
+      "value": "Loading..."
+    },
+    {
+      "name": "common_error",
+      "value": "Error"
+    },
+    {
+      "name": "common_success",
+      "value": "Success"
+    },
+    {
+      "name": "common_warning",
+      "value": "Warning"
+    },
+    {
+      "name": "common_info",
+      "value": "Info"
+    },
+    {
+      "name": "common_confirm",
+      "value": "Confirm"
+    },
+    {
+      "name": "common_retry",
+      "value": "Retry"
+    },
+    {
+      "name": "common_close",
+      "value": "Close"
+    },
+    {
+      "name": "common_done",
+      "value": "Done"
+    },
+    {
+      "name": "common_yes",
+      "value": "Yes"
+    },
+    {
+      "name": "common_no",
+      "value": "No"
+    },
+    
+    // App related
+    {
+      "name": "app_description",
+      "value": "Thoughtful birthday reminder app"
+    },
+    
+    // Contact related
+    {
+      "name": "contact_name",
+      "value": "Name"
+    },
+    {
+      "name": "contact_birthday",
+      "value": "Birthday"
+    },
+    {
+      "name": "contact_relation",
+      "value": "Relation"
+    },
+    {
+      "name": "contact_phone",
+      "value": "Phone"
+    },
+    {
+      "name": "contact_email",
+      "value": "Email"
+    },
+    {
+      "name": "contact_avatar",
+      "value": "Avatar"
+    },
+    {
+      "name": "contact_add",
+      "value": "Add Contact"
+    },
+    {
+      "name": "contact_edit",
+      "value": "Edit Contact"
+    },
+    {
+      "name": "contact_delete",
+      "value": "Delete Contact"
+    },
+    {
+      "name": "contact_list",
+      "value": "Contact List"
+    },
+    {
+      "name": "contact_no_contacts",
+      "value": "No contacts"
+    },
+    {
+      "name": "contact_search_placeholder",
+      "value": "Search contacts"
+    },
+    {
+      "name": "contact_details",
+      "value": "Contact Details"
+    },
+    {
+      "name": "contact_delete_confirm",
+      "value": "Are you sure you want to delete this contact?"
+    },
+    
+    // Birthday related
+    {
+      "name": "birthday_today",
+      "value": "Today"
+    },
+    {
+      "name": "birthday_tomorrow",
+      "value": "Tomorrow"
+    },
+    {
+      "name": "birthday_this_week",
+      "value": "This Week"
+    },
+    {
+      "name": "birthday_this_month",
+      "value": "This Month"
+    },
+    {
+      "name": "birthday_upcoming",
+      "value": "Upcoming"
+    },
+    {
+      "name": "birthday_days_left",
+      "value": "days left"
+    },
+    {
+      "name": "birthday_age",
+      "value": "years old"
+    },
+    {
+      "name": "birthday_reminder",
+      "value": "Birthday Reminder"
+    },
+    {
+      "name": "birthday_happy",
+      "value": "Happy Birthday"
+    },
+    {
+      "name": "birthday_send_greeting",
+      "value": "Send Greeting"
+    },
+    {
+      "name": "birthday_no_birthdays_today",
+      "value": "No birthdays today"
+    },
+    {
+      "name": "birthday_no_birthdays_this_week",
+      "value": "No birthdays this week"
+    },
+    
+    // Settings related
+    {
+      "name": "settings_language",
+      "value": "Language"
+    },
+    {
+      "name": "settings_theme",
+      "value": "Theme"
+    },
+    {
+      "name": "settings_notifications",
+      "value": "Notifications"
+    },
+    {
+      "name": "settings_sync",
+      "value": "Sync"
+    },
+    {
+      "name": "settings_backup",
+      "value": "Backup"
+    },
+    {
+      "name": "settings_about",
+      "value": "About"
+    },
+    {
+      "name": "settings_privacy",
+      "value": "Privacy"
+    },
+    {
+      "name": "settings_help",
+      "value": "Help"
+    },
+    {
+      "name": "settings_general",
+      "value": "General"
+    },
+    {
+      "name": "settings_appearance",
+      "value": "Appearance"
+    },
+    {
+      "name": "settings_data",
+      "value": "Data"
+    },
+    
+    // Language settings
+    {
+      "name": "language_current",
+      "value": "Current Language"
+    },
+    {
+      "name": "language_detect",
+      "value": "Smart Detection"
+    },
+    {
+      "name": "language_detect_button",
+      "value": "Detect Language"
+    },
+    {
+      "name": "language_recommended",
+      "value": "Recommended Languages"
+    },
+    {
+      "name": "language_auto_detect",
+      "value": "Auto-detect system language"
+    },
+    {
+      "name": "language_auto_detect_desc",
+      "value": "Automatically switch following system language settings"
+    },
+    {
+      "name": "language_system_locale",
+      "value": "Use system regional settings"
+    },
+    {
+      "name": "language_system_locale_desc",
+      "value": "Date and time formats follow system region"
+    },
+    {
+      "name": "language_fallback",
+      "value": "Fallback Language"
+    },
+    {
+      "name": "language_fallback_desc",
+      "value": "Backup language used when translations are missing"
+    },
+    {
+      "name": "language_select",
+      "value": "Select Language"
+    },
+    {
+      "name": "language_advanced_settings",
+      "value": "Advanced Settings"
+    },
+    {
+      "name": "language_use_button",
+      "value": "Use"
+    },
+    {
+      "name": "language_detect_tip",
+      "value": "Click 'Detect Language' for smart recommendations"
+    },
+    
+    // Theme related
+    {
+      "name": "theme_light",
+      "value": "Light Theme"
+    },
+    {
+      "name": "theme_dark",
+      "value": "Dark Theme"
+    },
+    {
+      "name": "theme_auto",
+      "value": "Follow System"
+    },
+    {
+      "name": "theme_custom",
+      "value": "Custom Theme"
+    },
+    
+    // Notification related
+    {
+      "name": "notification_enabled",
+      "value": "Enable Notifications"
+    },
+    {
+      "name": "notification_time",
+      "value": "Reminder Time"
+    },
+    {
+      "name": "notification_advance_days",
+      "value": "Advance Days"
+    },
+    {
+      "name": "notification_sound",
+      "value": "Notification Sound"
+    },
+    {
+      "name": "notification_vibration",
+      "value": "Vibration"
+    },
+    
+    // Greeting related
+    {
+      "name": "greeting_generate",
+      "value": "Generate Greeting"
+    },
+    {
+      "name": "greeting_send",
+      "value": "Send Greeting"
+    },
+    {
+      "name": "greeting_copy",
+      "value": "Copy Greeting"
+    },
+    {
+      "name": "greeting_share",
+      "value": "Share Greeting"
+    },
+    {
+      "name": "greeting_templates",
+      "value": "Greeting Templates"
+    },
+    {
+      "name": "greeting_history",
+      "value": "Greeting History"
+    },
+    {
+      "name": "greeting_ai_generate",
+      "value": "AI Generate Greeting"
+    },
+    
+    // Calendar related
+    {
+      "name": "calendar_view",
+      "value": "Calendar View"
+    },
+    {
+      "name": "calendar_month",
+      "value": "Month View"
+    },
+    {
+      "name": "calendar_year",
+      "value": "Year View"
+    },
+    {
+      "name": "calendar_lunar",
+      "value": "Lunar Calendar"
+    },
+    {
+      "name": "calendar_solar",
+      "value": "Solar Calendar"
+    },
+    
+    // Error messages
+    {
+      "name": "error_network",
+      "value": "Network connection failed"
+    },
+    {
+      "name": "error_permission",
+      "value": "Insufficient permissions"
+    },
+    {
+      "name": "error_data_not_found",
+      "value": "Data not found"
+    },
+    {
+      "name": "error_invalid_parameter",
+      "value": "Invalid parameter"
+    },
+    {
+      "name": "error_contact_name_empty",
+      "value": "Contact name cannot be empty"
+    },
+    {
+      "name": "error_invalid_birthday",
+      "value": "Invalid birthday date"
+    },
+    
+    // Success messages
+    {
+      "name": "success_save",
+      "value": "Saved successfully"
+    },
+    {
+      "name": "success_delete",
+      "value": "Deleted successfully"
+    },
+    {
+      "name": "success_contact_added",
+      "value": "Contact added successfully"
+    },
+    {
+      "name": "success_contact_updated",
+      "value": "Contact updated successfully"
+    },
+    {
+      "name": "success_greeting_generated",
+      "value": "Greeting generated successfully"
+    },
+    {
+      "name": "success_greeting_copied",
+      "value": "Greeting copied"
+    },
+    
+    // Page titles
+    {
+      "name": "page_home",
+      "value": "Home"
+    },
+    {
+      "name": "page_contacts",
+      "value": "Contacts"
+    },
+    {
+      "name": "page_calendar",
+      "value": "Calendar"
+    },
+    {
+      "name": "page_greetings",
+      "value": "Greetings"
+    },
+    {
+      "name": "page_settings",
+      "value": "Settings"
+    },
+    
+    // Empty states
+    {
+      "name": "empty_no_data",
+      "value": "No data"
+    },
+    {
+      "name": "empty_no_contacts",
+      "value": "No contacts"
+    },
+    {
+      "name": "empty_no_birthdays",
+      "value": "No birthdays"
+    },
+    {
+      "name": "empty_no_greetings",
+      "value": "No greetings"
+    },
+    
+    // Relationship types
+    {
+      "name": "relation_family",
+      "value": "Family"
+    },
+    {
+      "name": "relation_friend",
+      "value": "Friend"
+    },
+    {
+      "name": "relation_colleague",
+      "value": "Colleague"
+    },
+    {
+      "name": "relation_classmate",
+      "value": "Classmate"
+    },
+    {
+      "name": "relation_other",
+      "value": "Other"
+    },
+    
+    // Time units
+    {
+      "name": "time_year",
+      "value": "year"
+    },
+    {
+      "name": "time_month",
+      "value": "month"
+    },
+    {
+      "name": "time_day",
+      "value": "day"
+    },
+    {
+      "name": "time_hour",
+      "value": "hour"
+    },
+    {
+      "name": "time_minute",
+      "value": "minute"
+    },
+    {
+      "name": "time_second",
+      "value": "second"
+    },
+    
+    // Statistics related
+    {
+      "name": "stats_total",
+      "value": "Total"
+    },
+    {
+      "name": "stats_today_count",
+      "value": "Today's Birthdays"
+    },
+    {
+      "name": "stats_week_count",
+      "value": "This Week's Birthdays"
+    },
+    {
+      "name": "stats_month_count",
+      "value": "This Month's Birthdays"
+    },
+    
+    // Widget related
+    {
+      "name": "widget_no_birthdays",
+      "value": "No birthdays this week"
+    },
+    {
+      "name": "widget_click_to_view",
+      "value": "Tap to view more"
+    },
+    {
+      "name": "widget_add_contact",
+      "value": "Add Contact"
+    }
+  ]
+}
