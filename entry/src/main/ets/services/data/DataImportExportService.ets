@@ -603,10 +603,14 @@ export class DataImportExportService {
    */
   private async readFileContent(filePath: string): Promise<string> {
     try {
-      const file = fs.openSync(filePath, fs.OpenMode.READ_ONLY);
-      const buffer = new ArrayBuffer(1024 * 1024); // 1MB buffer
-      const readLen = fs.readSync(file.fd, buffer);
-      fs.closeSync(file);
+      const buffer: ArrayBuffer = new ArrayBuffer(1024 * 1024); // 1MB buffer
+      let readLen: number;
+      const file: fs.File = await fs.open(filePath, fs.OpenMode.READ_ONLY);
+      try {
+        readLen = await fs.read(file.fd, buffer);
+      } finally {
+        await fs.close(file);
+      }
 
       const uint8Array = new Uint8Array(buffer, 0, readLen);
       const textDecoder = util.TextDecoder.create('utf-8', { ignoreBOM: true });
